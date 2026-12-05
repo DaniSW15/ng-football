@@ -1,0 +1,85 @@
+<div class="container">
+  <nav class="breadcrumb" aria-label="Navegación">
+    <a routerLink="/players" class="back-link">← Volver a jugadores</a>
+  </nav>
+
+  @if (store.isDetailLoading()) {
+    <p>Cargando perfil del jugador...</p>
+  }
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.selectedPlayer(); as player) {
+    <app-page-header
+      [title]="'🏃 ' + getDisplayName()"
+      [subtitle]="player.firstName + ' ' + player.lastName"
+    >
+      <span class="position-badge" [class]="player.primaryPosition">
+        {{ getPositionText() }}
+      </span>
+    </app-page-header>
+
+    <section class="profile-summary">
+      <dl class="profile-grid">
+        <div>
+          <dt>Nombre completo</dt>
+          <dd>{{ player.firstName }} {{ player.lastName }}</dd>
+        </div>
+        <div>
+          <dt>Nombre deportivo</dt>
+          <dd>{{ player.knownName ?? 'No especificado' }}</dd>
+        </div>
+        <div>
+          <dt>Posición principal</dt>
+          <dd>{{ getPositionText() }}</dd>
+        </div>
+        <div>
+          <dt>Fecha de nacimiento</dt>
+          <dd>
+            {{
+              player.birthDate
+                ? formatBirthDate(player.birthDate)
+                : 'No especificada'
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>Nacionalidad</dt>
+          <dd>{{ player.nationalityCode ?? 'No especificada' }}</dd>
+        </div>
+        <div>
+          <dt>Pie hábil</dt>
+          <dd>{{ getFootText() }}</dd>
+        </div>
+        <div>
+          <dt>Estatura</dt>
+          <dd>{{ player.heightCm ? player.heightCm + ' cm' : 'No especificada' }}</dd>
+        </div>
+        <div>
+          <dt>Registrado</dt>
+          <dd>{{ player.createdAt | date: 'short' }}</dd>
+        </div>
+      </dl>
+
+      @if (!editing()) {
+        <button type="button" class="btn-edit" (click)="startEdit()">
+          ✏️ Editar perfil
+        </button>
+      }
+    </section>
+
+    @if (editing()) {
+      <app-player-form
+        [initialPlayer]="player"
+        [submitUpdate]="updatePlayerHandler"
+        (cancelled)="cancelEdit()"
+      />
+    }
+  }
+</div>

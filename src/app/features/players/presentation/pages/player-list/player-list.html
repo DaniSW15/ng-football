@@ -1,0 +1,77 @@
+<div class="container">
+  <app-page-header
+    title="🏃 Jugadores"
+    subtitle="Catálogo deportivo, registro y actualización de perfiles"
+  >
+    <span class="badge">{{ store.playerCount() }} jugadores</span>
+  </app-page-header>
+
+  <app-player-form [submitCreate]="createPlayerHandler" />
+
+  <search class="filter-panel">
+    <form (submit)="onFilterSubmit($event)" class="filter-form">
+      <div class="filter-field">
+        <label for="player-search">Buscar por nombre</label>
+        <input
+          id="player-search"
+          name="search"
+          type="search"
+          [value]="searchDraft()"
+          (input)="onSearchInput($event)"
+          placeholder="Ej: Vinicius"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="player-position-filter">Posición</label>
+        <select
+          id="player-position-filter"
+          name="position"
+          [value]="positionDraft()"
+          (change)="onPositionChange($event)"
+        >
+          <option value="">Todas las posiciones</option>
+          @for (pos of positions; track pos) {
+            <option [value]="pos">{{ getPositionText(pos) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn-search">Filtrar</button>
+        <button type="button" class="btn-clear" (click)="onClearFilters()">
+          Limpiar
+        </button>
+      </div>
+    </form>
+  </search>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.isLoading()) {
+    <p>Cargando jugadores...</p>
+  }
+
+  <div class="players-grid">
+    @for (player of store.players(); track player.id) {
+      <app-player-card [player]="player" />
+    } @empty {
+      @if (!store.isLoading()) {
+        <app-empty-state
+          icon="🏃"
+          message="No se encontraron jugadores con los criterios seleccionados."
+        />
+      }
+    }
+  </div>
+</div>

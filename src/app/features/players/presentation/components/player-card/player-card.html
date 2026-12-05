@@ -1,0 +1,37 @@
+<article class="player-card">
+  <div class="card-header">
+    <div>
+      <h3>{{ getDisplayName() }}</h3>
+      @if (player().knownName) {
+        <p class="full-name">{{ player().firstName }} {{ player().lastName }}</p>
+      }
+    </div>
+    <span class="position-badge" [class]="player().primaryPosition">
+      {{ player().primaryPosition }}
+    </span>
+  </div>
+
+  <div class="badges">
+    <span class="badge position">{{ getPositionText() }}</span>
+    @if (player().nationalityCode; as code) {
+      <span class="badge country">🌍 {{ code }}</span>
+    }
+    @if (player().heightCm; as height) {
+      <span class="badge meta">📏 {{ height }} cm</span>
+    }
+    @if (getFootText(); as foot) {
+      <span class="badge meta">🦶 {{ foot }}</span>
+    }
+  </div>
+
+  @if (player().birthDate; as birthDate) {
+    <p class="birth-date">🎂 {{ formatBirthDate(birthDate) }}</p>
+  }
+
+  <footer class="card-footer">
+    <small>ID: {{ player().id.slice(0, 8) }}...</small>
+    <a [routerLink]="['/players', player().id]" class="detail-link">
+      Ver / Editar
+    </a>
+  </footer>
+</article>

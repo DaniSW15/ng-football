@@ -42,6 +42,9 @@
       "@teams/*": [
         "./src/app/features/teams/*"
       ],
+      "@players/*": [
+        "./src/app/features/players/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

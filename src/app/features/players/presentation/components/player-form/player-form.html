@@ -1,0 +1,264 @@
+<section class="form-card" [attr.aria-labelledby]="uid + '-heading'">
+  <h2 [id]="uid + '-heading'">
+    {{ isEditMode() ? 'Editar Jugador' : 'Registrar Jugador' }}
+  </h2>
+
+  <form
+    #formEl
+    [formRoot]="playerForm"
+    [attr.aria-labelledby]="uid + '-heading'"
+    novalidate
+  >
+    <div class="two-col">
+      <div class="field">
+        <label [for]="uid + '-first-name'">
+          Nombre <span aria-hidden="true">*</span>
+        </label>
+        <span [id]="uid + '-first-name-hint'" class="hint">
+          1 a 60 caracteres
+        </span>
+        @let firstInvalid =
+          playerForm.firstName().invalid() && playerForm.firstName().touched();
+        <input
+          [id]="uid + '-first-name'"
+          type="text"
+          autocomplete="given-name"
+          [formField]="playerForm.firstName"
+          placeholder="Ej: Vinícius"
+          [attr.aria-invalid]="firstInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            firstInvalid
+              ? uid + '-first-name-hint ' + uid + '-first-name-error'
+              : uid + '-first-name-hint'
+          "
+        />
+        @if (firstInvalid) {
+          <span [id]="uid + '-first-name-error'" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ playerForm.firstName().errors()[0]?.message ?? 'Nombre inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label [for]="uid + '-last-name'">
+          Apellidos <span aria-hidden="true">*</span>
+        </label>
+        <span [id]="uid + '-last-name-hint'" class="hint">
+          1 a 60 caracteres
+        </span>
+        @let lastInvalid =
+          playerForm.lastName().invalid() && playerForm.lastName().touched();
+        <input
+          [id]="uid + '-last-name'"
+          type="text"
+          autocomplete="family-name"
+          [formField]="playerForm.lastName"
+          placeholder="Ej: Paixão de Oliveira Júnior"
+          [attr.aria-invalid]="lastInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            lastInvalid
+              ? uid + '-last-name-hint ' + uid + '-last-name-error'
+              : uid + '-last-name-hint'
+          "
+        />
+        @if (lastInvalid) {
+          <span [id]="uid + '-last-name-error'" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ playerForm.lastName().errors()[0]?.message ?? 'Apellido inválido.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <fieldset class="radio-group">
+      <legend>
+        Posición principal <span aria-hidden="true">*</span>
+      </legend>
+      <div class="radio-options">
+        @for (pos of positions; track pos) {
+          <div class="radio-item">
+            <input
+              [id]="uid + '-pos-' + pos"
+              type="radio"
+              [value]="pos"
+              [formField]="playerForm.primaryPosition"
+            />
+            <label [for]="uid + '-pos-' + pos">
+              {{ getPositionText(pos) }}
+            </label>
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    <div class="two-col">
+      <div class="field">
+        <label [for]="uid + '-known-name'">Nombre deportivo / Apodo</label>
+        <span [id]="uid + '-known-name-hint'" class="hint">
+          Opcional, máximo 60 caracteres
+        </span>
+        @let knownInvalid =
+          playerForm.knownName().invalid() && playerForm.knownName().touched();
+        <input
+          [id]="uid + '-known-name'"
+          type="text"
+          autocomplete="nickname"
+          [formField]="playerForm.knownName"
+          placeholder="Ej: Vinicius Jr"
+          [attr.aria-invalid]="knownInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            knownInvalid
+              ? uid + '-known-name-hint ' + uid + '-known-name-error'
+              : uid + '-known-name-hint'
+          "
+        />
+        @if (knownInvalid) {
+          <span [id]="uid + '-known-name-error'" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ playerForm.knownName().errors()[0]?.message ?? 'Máximo 60 caracteres.' }}
+          </span>
+        }
+      </div>
+
+      @if (!isEditMode()) {
+        <div class="field">
+          <label [for]="uid + '-birth-date'">Fecha de nacimiento</label>
+          <span [id]="uid + '-birth-date-hint'" class="hint">
+            Opcional (YYYY-MM-DD, no futura, máx. 100 años)
+          </span>
+          @let birthInvalid =
+            playerForm.birthDate().invalid() && playerForm.birthDate().touched();
+          <input
+            [id]="uid + '-birth-date'"
+            type="date"
+            autocomplete="bday"
+            [formField]="playerForm.birthDate"
+            [attr.aria-invalid]="birthInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              birthInvalid
+                ? uid + '-birth-date-hint ' + uid + '-birth-date-error'
+                : uid + '-birth-date-hint'
+            "
+          />
+          @if (birthInvalid) {
+            <span [id]="uid + '-birth-date-error'" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ playerForm.birthDate().errors()[0]?.message ?? 'Fecha de nacimiento inválida.' }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label [for]="uid + '-nationality'">Nacionalidad (ISO Alpha-2)</label>
+        <span [id]="uid + '-nationality-hint'" class="hint">
+          Opcional, 2 letras (ej. BR, ES, AR)
+        </span>
+        @let natInvalid =
+          playerForm.nationalityCode().invalid() &&
+          playerForm.nationalityCode().touched();
+        <input
+          [id]="uid + '-nationality'"
+          type="text"
+          autocorrect="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          [formField]="playerForm.nationalityCode"
+          placeholder="Ej: BR"
+          [attr.aria-invalid]="natInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            natInvalid
+              ? uid + '-nationality-hint ' + uid + '-nationality-error'
+              : uid + '-nationality-hint'
+          "
+        />
+        @if (natInvalid) {
+          <span [id]="uid + '-nationality-error'" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ playerForm.nationalityCode().errors()[0]?.message ?? 'Código ISO de 2 letras.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label [for]="uid + '-height'">Estatura (cm)</label>
+        <span [id]="uid + '-height-hint'" class="hint">
+          Opcional, entero entre 120 y 230 cm
+        </span>
+        @let heightInvalid =
+          playerForm.heightCm().invalid() && playerForm.heightCm().touched();
+        <input
+          [id]="uid + '-height'"
+          type="text"
+          inputmode="numeric"
+          [formField]="playerForm.heightCm"
+          placeholder="Ej: 176"
+          [attr.aria-invalid]="heightInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            heightInvalid
+              ? uid + '-height-hint ' + uid + '-height-error'
+              : uid + '-height-hint'
+          "
+        />
+        @if (heightInvalid) {
+          <span [id]="uid + '-height-error'" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ playerForm.heightCm().errors()[0]?.message ?? 'Estatura inválida (120–230 cm).' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <fieldset class="radio-group">
+      <legend>Pie hábil (opcional)</legend>
+      <div class="radio-options">
+        <div class="radio-item">
+          <input
+            [id]="uid + '-foot-none'"
+            type="radio"
+            value=""
+            [formField]="playerForm.preferredFoot"
+          />
+          <label [for]="uid + '-foot-none'">No especificado</label>
+        </div>
+        @for (foot of feet; track foot) {
+          <div class="radio-item">
+            <input
+              [id]="uid + '-foot-' + foot"
+              type="radio"
+              [value]="foot"
+              [formField]="playerForm.preferredFoot"
+            />
+            <label [for]="uid + '-foot-' + foot">
+              {{ getFootText(foot) }}
+            </label>
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="playerForm().submitting()">
+        @if (playerForm().submitting()) {
+          {{ isEditMode() ? 'Guardando cambios...' : 'Registrando jugador...' }}
+        } @else {
+          {{ isEditMode() ? 'Guardar cambios' : 'Registrar jugador' }}
+        }
+      </button>
+
+      @if (isEditMode()) {
+        <button
+          type="button"
+          class="btn-cancel"
+          [disabled]="playerForm().submitting()"
+          (click)="onCancel()"
+        >
+          Cancelar
+        </button>
+      }
+    </div>
+  </form>
+</section>
