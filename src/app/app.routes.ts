@@ -24,6 +24,11 @@ export const routes: Routes = [
       import('@players/players.routes').then((m) => m.PLAYERS_ROUTES),
   },
   {
+    path: 'rosters',
+    loadChildren: () =>
+      import('@rosters/rosters.routes').then((m) => m.ROSTERS_ROUTES),
+  },
+  {
     path: 'auth',
     loadChildren: () =>
       import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),

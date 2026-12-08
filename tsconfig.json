@@ -45,6 +45,9 @@
       "@players/*": [
         "./src/app/features/players/*"
       ],
+      "@rosters/*": [
+        "./src/app/features/rosters/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

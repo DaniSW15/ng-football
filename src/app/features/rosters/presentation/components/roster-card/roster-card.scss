@@ -1,0 +1,170 @@
+.roster-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &.closed {
+    background: #fafafa;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #1a1a2e;
+    }
+
+    .position-tag {
+      display: inline-block;
+      margin-top: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #1565c0;
+      background: #e3f2fd;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+    }
+  }
+
+  .badges {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .shirt-badge {
+    background: #1a1a2e;
+    color: #ffffff;
+    padding: 0.2rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .status-badge {
+    padding: 0.2rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #eceff1;
+    color: #455a64;
+
+    &.active {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+  }
+
+  .period,
+  .meta {
+    margin: 0;
+    color: #455a64;
+    font-size: 0.9rem;
+  }
+
+  .close-form,
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1a1a2e;
+  }
+
+  .hint {
+    color: #5f6368;
+    font-size: 0.8rem;
+  }
+
+  input {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid #767676;
+    border-radius: 4px;
+    box-sizing: border-box;
+
+    &:focus-visible {
+      outline: 3px solid #0b57d0;
+      outline-offset: 2px;
+    }
+
+    &:is(:user-invalid, [aria-invalid='true']) {
+      border-color: #d93025;
+      background-color: #fce8e6;
+    }
+  }
+
+  .error-hint {
+    color: #b3261e;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  button {
+    font: inherit;
+    font-size: 0.875rem;
+    min-height: 40px;
+    padding: 0.4rem 0.8rem;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-start;
+
+    &:focus-visible {
+      outline: 3px solid #0b57d0;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-close {
+    background: #fff3e0;
+    color: #bf360c;
+  }
+
+  .btn-confirm {
+    background: #1565c0;
+    color: #ffffff;
+  }
+
+  .btn-cancel {
+    background: #e0e0e0;
+    color: #1a1a2e;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f0f0f0;
+    color: #78909c;
+    font-size: 0.75rem;
+  }
+}

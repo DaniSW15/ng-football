@@ -1,0 +1,93 @@
+<article class="roster-card" [class.closed]="membership().endDate !== null">
+  <div class="card-header">
+    <div>
+      <h3>{{ getPlayerName() }}</h3>
+      @if (player(); as p) {
+        <span class="position-tag">{{ p.primaryPosition }}</span>
+      }
+    </div>
+
+    <div class="badges">
+      @if (membership().shirtNumber !== null) {
+        <span class="shirt-badge">#{{ membership().shirtNumber }}</span>
+      }
+      <span class="status-badge" [class.active]="membership().endDate === null">
+        {{ membership().endDate === null ? 'Activo' : 'Finalizado' }}
+      </span>
+    </div>
+  </div>
+
+  <p class="period">
+    📅 {{ formatDate(membership().startDate) }} —
+    {{
+      membership().endDate ? formatDate(membership().endDate!) : 'Actualidad'
+    }}
+  </p>
+
+  <p class="meta">🕒 Registrado: {{ membership().createdAt | date: 'short' }}</p>
+
+  @if (membership().endDate === null) {
+    @if (closing()) {
+      <form
+        #closeFormEl
+        [formRoot]="closeForm"
+        class="close-form"
+        novalidate
+      >
+        <div class="field">
+          <label [for]="'close-end-date-' + membership().id">
+            Fecha de cierre <span aria-hidden="true">*</span>
+          </label>
+          <span [id]="'close-hint-' + membership().id" class="hint">
+            Igual o posterior al {{ formatDate(membership().startDate) }}
+          </span>
+          @let endInvalid =
+            closeForm.endDate().invalid() && closeForm.endDate().touched();
+          <input
+            [id]="'close-end-date-' + membership().id"
+            type="date"
+            [formField]="closeForm.endDate"
+            [attr.aria-invalid]="endInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              endInvalid
+                ? 'close-hint-' + membership().id + ' close-error-' + membership().id
+                : 'close-hint-' + membership().id
+            "
+          />
+          @if (endInvalid) {
+            <span [id]="'close-error-' + membership().id" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ closeForm.endDate().errors()[0]?.message ?? 'Fecha inválida.' }}
+            </span>
+          }
+        </div>
+
+        <div class="action-row">
+          <button
+            type="submit"
+            class="btn-confirm"
+            [disabled]="closeForm().submitting()"
+          >
+            {{ closeForm().submitting() ? 'Cerrando...' : 'Confirmar cierre' }}
+          </button>
+          <button
+            type="button"
+            class="btn-cancel"
+            [disabled]="closeForm().submitting()"
+            (click)="cancelClose()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+    } @else {
+      <button type="button" class="btn-close" (click)="startClose()">
+        Finalizar vinculación
+      </button>
+    }
+  }
+
+  <footer class="card-footer">
+    <small>ID: {{ membership().id.slice(0, 8) }}...</small>
+  </footer>
+</article>

@@ -1,0 +1,140 @@
+<section class="form-card" aria-labelledby="register-roster-heading">
+  <h2 id="register-roster-heading">
+    Inscribir Jugador en Plantilla
+    @if (teamName() && seasonName()) {
+      <span class="context-name">— {{ teamName() }} ({{ seasonName() }})</span>
+    }
+  </h2>
+
+  <form
+    #formEl
+    [formRoot]="rosterForm"
+    aria-labelledby="register-roster-heading"
+    novalidate
+  >
+    <div class="two-col">
+      <div class="field">
+        <label for="roster-player-id">
+          Jugador <span aria-hidden="true">*</span>
+        </label>
+        <span id="roster-player-hint" class="hint">
+          Selecciona un jugador registrado
+        </span>
+        @let playerInvalid =
+          rosterForm.playerId().invalid() && rosterForm.playerId().touched();
+        <select
+          id="roster-player-id"
+          [formField]="rosterForm.playerId"
+          [attr.aria-invalid]="playerInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            playerInvalid
+              ? 'roster-player-hint roster-player-error'
+              : 'roster-player-hint'
+          "
+        >
+          <option value="">— Selecciona un jugador —</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ getPlayerLabel(player) }}</option>
+          }
+        </select>
+        @if (playerInvalid) {
+          <span id="roster-player-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ rosterForm.playerId().errors()[0]?.message ?? 'Selecciona un jugador.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="roster-shirt-number">Dorsal (opcional)</label>
+        <span id="roster-shirt-hint" class="hint">
+          Entero del 1 al 99 (ej. 7)
+        </span>
+        @let shirtInvalid =
+          rosterForm.shirtNumber().invalid() &&
+          rosterForm.shirtNumber().touched();
+        <input
+          id="roster-shirt-number"
+          type="text"
+          inputmode="numeric"
+          [formField]="rosterForm.shirtNumber"
+          placeholder="Ej: 7"
+          [attr.aria-invalid]="shirtInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            shirtInvalid
+              ? 'roster-shirt-hint roster-shirt-error'
+              : 'roster-shirt-hint'
+          "
+        />
+        @if (shirtInvalid) {
+          <span id="roster-shirt-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ rosterForm.shirtNumber().errors()[0]?.message ?? 'Dorsal inválido (1–99).' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="roster-start-date">
+          Fecha de inicio <span aria-hidden="true">*</span>
+        </label>
+        <span id="roster-start-hint" class="hint">Formato YYYY-MM-DD</span>
+        @let startInvalid =
+          rosterForm.startDate().invalid() && rosterForm.startDate().touched();
+        <input
+          id="roster-start-date"
+          type="date"
+          [formField]="rosterForm.startDate"
+          [attr.aria-invalid]="startInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            startInvalid
+              ? 'roster-start-hint roster-start-error'
+              : 'roster-start-hint'
+          "
+        />
+        @if (startInvalid) {
+          <span id="roster-start-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ rosterForm.startDate().errors()[0]?.message ?? 'Fecha de inicio inválida.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="roster-end-date">Fecha de fin (opcional)</label>
+        <span id="roster-end-hint" class="hint">
+          Si aplica, no puede ser anterior al inicio
+        </span>
+        @let endInvalid =
+          rosterForm.endDate().invalid() && rosterForm.endDate().touched();
+        <input
+          id="roster-end-date"
+          type="date"
+          [formField]="rosterForm.endDate"
+          [attr.aria-invalid]="endInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            endInvalid
+              ? 'roster-end-hint roster-end-error'
+              : 'roster-end-hint'
+          "
+        />
+        @if (endInvalid) {
+          <span id="roster-end-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ rosterForm.endDate().errors()[0]?.message ?? 'Fecha de fin inválida.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="rosterForm().submitting()">
+      @if (rosterForm().submitting()) {
+        Inscribiendo jugador...
+      } @else {
+        Inscribir en plantilla
+      }
+    </button>
+  </form>
+</section>

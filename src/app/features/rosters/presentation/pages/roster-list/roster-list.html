@@ -1,0 +1,115 @@
+<div class="container">
+  <app-page-header
+    title="📋 Plantillas (Rosters)"
+    subtitle="Inscripción de jugadores, dorsales y cierres de vinculación por equipo y temporada"
+  >
+    <span class="badge">{{ store.membershipCount() }} jugadores en plantilla</span>
+  </app-page-header>
+
+  <search class="roster-filter" aria-label="Seleccionar equipo y temporada">
+    <div class="filter-field">
+      <label for="roster-competition-select">Competición</label>
+      <select
+        id="roster-competition-select"
+        name="competition_id"
+        [value]="store.selectedCompetitionId() ?? ''"
+        (change)="onCompetitionChange($event)"
+      >
+        @if (store.competitions().length === 0) {
+          <option value="">No hay competiciones disponibles</option>
+        } @else {
+          <option value="">— Selecciona competición —</option>
+          @for (competition of store.competitions(); track competition.id) {
+            <option [value]="competition.id">{{ competition.name }}</option>
+          }
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="roster-season-select">Temporada</label>
+      <select
+        id="roster-season-select"
+        name="season_id"
+        [value]="store.selectedSeasonId() ?? ''"
+        (change)="onSeasonChange($event)"
+      >
+        @if (store.seasons().length === 0) {
+          <option value="">Sin temporadas</option>
+        } @else {
+          <option value="">— Selecciona temporada —</option>
+          @for (season of store.seasons(); track season.id) {
+            <option [value]="season.id">{{ season.name }}</option>
+          }
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="roster-team-select">Equipo</label>
+      <select
+        id="roster-team-select"
+        name="team_id"
+        [value]="store.selectedTeamId() ?? ''"
+        (change)="onTeamChange($event)"
+      >
+        @if (store.teams().length === 0) {
+          <option value="">No hay equipos disponibles</option>
+        } @else {
+          <option value="">— Selecciona equipo —</option>
+          @for (team of store.teams(); track team.id) {
+            <option [value]="team.id">{{ team.name }}</option>
+          }
+        }
+      </select>
+    </div>
+  </search>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.canQueryRoster()) {
+    @let activeTeam = store.teamById().get(store.selectedTeamId()!);
+    @let activeSeason = store.seasonById().get(store.selectedSeasonId()!);
+
+    <app-roster-form
+      [players]="store.players()"
+      [teamId]="store.selectedTeamId()!"
+      [seasonId]="store.selectedSeasonId()!"
+      [teamName]="activeTeam?.name ?? null"
+      [seasonName]="activeSeason?.name ?? null"
+      [submitRoster]="createMembershipHandler"
+    />
+
+    @if (store.isLoading()) {
+      <p>Cargando plantilla...</p>
+    }
+
+    <div class="rosters-grid">
+      @for (membership of store.memberships(); track membership.id) {
+        <app-roster-card
+          [membership]="membership"
+          [player]="store.playerById().get(membership.playerId) ?? null"
+          [submitClose]="closeMembershipHandler"
+        />
+      } @empty {
+        @if (!store.isLoading()) {
+          <app-empty-state
+            icon="📋"
+            message="No hay jugadores registrados en esta plantilla para la temporada seleccionada."
+          />
+        }
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="⚽"
+      message="Selecciona una competición, temporada y equipo para consultar o gestionar la plantilla."
+    />
+  }
+</div>
