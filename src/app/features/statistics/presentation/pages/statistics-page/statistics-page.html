@@ -1,0 +1,99 @@
+<div class="container">
+  <app-page-header
+    title="📊 Clasificación y Estadísticas"
+    subtitle="Tabla de posiciones y métricas acumuladas por equipo y temporada (caché servidor 300 s)"
+  >
+    <span class="badge">{{ store.standings().length }} equipos en tabla</span>
+  </app-page-header>
+
+  <section class="filter-panel" aria-label="Filtros de estadísticas">
+    <div class="filter-field">
+      <label for="stats-comp-select">Competición</label>
+      <select
+        id="stats-comp-select"
+        [value]="store.selectedCompetitionId() ?? ''"
+        (change)="onCompetitionChange($event)"
+      >
+        <option value="">Selecciona una competición</option>
+        @for (comp of store.competitions(); track comp.id) {
+          <option [value]="comp.id">{{ comp.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="stats-season-select">Temporada</label>
+      <select
+        id="stats-season-select"
+        [value]="store.selectedSeasonId() ?? ''"
+        (change)="onSeasonChange($event)"
+      >
+        <option value="">Selecciona una temporada</option>
+        @for (season of store.seasons(); track season.id) {
+          <option [value]="season.id">{{ season.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="stats-team-select">Equipo para detalle</label>
+      <select
+        id="stats-team-select"
+        [value]="store.selectedTeamId() ?? ''"
+        (change)="onTeamChange($event)"
+      >
+        <option value="">Selecciona un equipo</option>
+        @for (team of store.teams(); track team.id) {
+          <option [value]="team.id">{{ team.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button
+        type="button"
+        class="btn-refresh"
+        [disabled]="store.isLoading() || !store.selectedSeasonId()"
+        (click)="store.refresh()"
+      >
+        🔄 Actualizar datos
+      </button>
+    </div>
+  </section>
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.isLoading()) {
+    <p>Cargando estadísticas de la temporada...</p>
+  } @else if (!store.selectedSeasonId()) {
+    <app-empty-state
+      icon="🏆"
+      message="Selecciona una competición y una temporada para consultar la clasificación."
+    />
+  } @else {
+    <div class="stats-layout">
+      @if (store.standings().length > 0) {
+        <app-standings-table
+          [rows]="store.standings()"
+          [teamById]="store.teamById()"
+          [selectedTeamId]="store.selectedTeamId()"
+          (teamSelected)="store.selectTeam($event)"
+        />
+      } @else {
+        <app-empty-state
+          icon="📊"
+          message="Todavía no hay datos de clasificación para esta temporada."
+        />
+      }
+
+      <app-team-stats-card
+        [stats]="store.teamStats()"
+        [teamName]="selectedTeamName()"
+        [loading]="store.isTeamStatsLoading()"
+        [error]="store.teamStatsError()"
+      />
+    </div>
+  }
+</div>

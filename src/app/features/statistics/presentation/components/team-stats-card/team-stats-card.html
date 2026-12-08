@@ -1,0 +1,67 @@
+<section class="stats-card" aria-labelledby="team-stats-heading">
+  <header class="card-header">
+    <h2 id="team-stats-heading">
+      Estadísticas de Equipo{{ teamName() ? ': ' + teamName() : '' }}
+    </h2>
+    <p class="subtitle">Rendimiento acumulado en la temporada seleccionada</p>
+  </header>
+
+  @if (loading()) {
+    <p class="loading-text">Cargando métricas del equipo...</p>
+  } @else if (error(); as err) {
+    <app-error-message [message]="err" />
+  } @else if (stats(); as data) {
+    <dl class="metrics-grid">
+      <div class="metric highlight">
+        <dt>Puntos</dt>
+        <dd>{{ data.points }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Partidos jugados</dt>
+        <dd>{{ data.matchesPlayed }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Balance (G / E / P)</dt>
+        <dd>{{ data.wins }} / {{ data.draws }} / {{ data.losses }}</dd>
+      </div>
+      <div class="metric">
+        <dt>% de victorias</dt>
+        <dd>{{ data.winRatePercentage | number: '1.1-1' }}%</dd>
+      </div>
+      <div class="metric">
+        <dt>Goles a favor</dt>
+        <dd>{{ data.goalsScored }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Goles en contra</dt>
+        <dd>{{ data.goalsConceded }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Diferencia de goles</dt>
+        <dd>
+          {{
+            data.goalDifference > 0
+              ? '+' + data.goalDifference
+              : data.goalDifference
+          }}
+        </dd>
+      </div>
+      <div class="metric">
+        <dt>Porterías a cero</dt>
+        <dd>{{ data.cleanSheets }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Promedio goles a favor</dt>
+        <dd>{{ data.averageGoalsScored | number: '1.2-2' }}</dd>
+      </div>
+      <div class="metric">
+        <dt>Promedio goles en contra</dt>
+        <dd>{{ data.averageGoalsConceded | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+  } @else {
+    <p class="empty-hint">
+      Selecciona una temporada y un equipo para consultar sus métricas.
+    </p>
+  }
+</section>

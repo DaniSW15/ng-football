@@ -51,6 +51,12 @@
       "@matches/*": [
         "./src/app/features/matches/*"
       ],
+      "@statistics/*": [
+        "./src/app/features/statistics/*"
+      ],
+      "@match-events/*": [
+        "./src/app/features/match-events/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

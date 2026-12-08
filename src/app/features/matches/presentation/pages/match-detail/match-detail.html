@@ -46,6 +46,14 @@
       <div class="team away">{{ getTeamName(match.awayTeamId) }}</div>
     </section>
 
+    <app-match-live-banner
+      [connectionState]="eventsStore.connectionState()"
+      [handshakeMessage]="eventsStore.liveHandshakeMessage()"
+      [lastHeartbeatAt]="eventsStore.lastHeartbeatAt()"
+      [errorMessage]="eventsStore.liveError()"
+      (reconnectRequested)="eventsStore.reconnectLive()"
+    />
+
     @if (canStart()) {
       <section class="action-card">
         <h2>Iniciar Partido</h2>
@@ -306,5 +314,32 @@
         </section>
       }
     </div>
+
+    <section class="events-section" aria-label="Eventos y cronología en vivo">
+      @if (eventsStore.successMessage(); as evSuccess) {
+        <div class="success-box" role="status">✅ {{ evSuccess }}</div>
+      }
+
+      @if (eventsStore.error(); as evError) {
+        <app-error-message [message]="evError" />
+      }
+
+      <div class="events-grid">
+        <app-match-event-form
+          [teamOptions]="matchTeamOptions()"
+          [players]="eventsStore.players()"
+          [submitRecord]="submitRecordEvent"
+        />
+
+        <app-match-timeline
+          [events]="eventsStore.events()"
+          [teamById]="store.teamById()"
+          [playerById]="eventsStore.playerById()"
+          [loading]="eventsStore.isLoading()"
+          [mutating]="eventsStore.mutating()"
+          (deleteEvent)="eventsStore.deleteEvent($event)"
+        />
+      </div>
+    </section>
   }
 </div>

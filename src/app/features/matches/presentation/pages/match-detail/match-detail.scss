@@ -247,3 +247,14 @@ button {
 .btn-finish {
   background: #37474f;
 }
+
+.events-section {
+  margin-block-start: 1.5rem;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}

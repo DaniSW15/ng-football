@@ -30,6 +30,14 @@ import {
   updateScoreSchema,
 } from '@matches/presentation/schemas/match.schema';
 import { MatchesStore } from '@matches/presentation/state/matches-store';
+import { RecordMatchEventPayload } from '@match-events/domain/match-event-model';
+import { MatchEventsStore } from '@match-events/presentation/state/match-events-store';
+import { MatchLiveBanner } from '@match-events/presentation/components/match-live-banner/match-live-banner';
+import {
+  MatchEventForm,
+  MatchTeamOption,
+} from '@match-events/presentation/components/match-event-form/match-event-form';
+import { MatchTimeline } from '@match-events/presentation/components/match-timeline/match-timeline';
 
 @Component({
   selector: 'app-match-detail',
@@ -41,12 +49,16 @@ import { MatchesStore } from '@matches/presentation/state/matches-store';
     FormRoot,
     PageHeader,
     ErrorMessage,
+    MatchLiveBanner,
+    MatchEventForm,
+    MatchTimeline,
   ],
   templateUrl: './match-detail.html',
   styleUrl: './match-detail.scss',
 })
 export class MatchDetailPage implements OnInit {
   protected readonly store = inject(MatchesStore);
+  protected readonly eventsStore = inject(MatchEventsStore);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -81,6 +93,20 @@ export class MatchDetailPage implements OnInit {
     const status = this.store.selectedMatch()?.status;
     return status === 'scheduled' || status === 'live';
   });
+
+  readonly matchTeamOptions = computed<MatchTeamOption[]>(() => {
+    const match = this.store.selectedMatch();
+    if (!match) {
+      return [];
+    }
+    return [
+      { id: match.homeTeamId, name: this.getTeamName(match.homeTeamId) },
+      { id: match.awayTeamId, name: this.getTeamName(match.awayTeamId) },
+    ];
+  });
+
+  readonly submitRecordEvent = (payload: RecordMatchEventPayload) =>
+    this.eventsStore.recordEvent(this.matchId(), payload);
 
   readonly rescheduleModel = signal<RescheduleMatchFormModel>({
     kickoffAt: '',
@@ -169,6 +195,10 @@ export class MatchDetailPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.eventsStore.liveUpdates$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((event) => this.store.applyLiveEvent(event));
+
     this.route.paramMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
@@ -176,6 +206,7 @@ export class MatchDetailPage implements OnInit {
         if (id) {
           this.matchId.set(id);
           this.store.loadMatchDetail(id);
+          this.eventsStore.loadMatchEvents(id);
         }
       });
   }

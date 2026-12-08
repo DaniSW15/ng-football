@@ -205,4 +205,38 @@ describe('MatchesStore', () => {
     });
     expect(store.error()).toBe('El partido debe estar en live.');
   });
+
+  it('should patch selectedMatch and list on applyLiveEvent pushes', () => {
+    store.loadReferenceData();
+    store.loadMatchDetail(mockMatch.id);
+    TestBed.tick();
+    TestBed.tick();
+
+    store.applyLiveEvent({
+      kind: 'match_started',
+      matchId: mockMatch.id,
+      status: 'in_progress',
+    });
+    expect(store.selectedMatch()?.status).toBe('live');
+    expect(store.selectedMatch()?.score).toEqual({ home: 0, away: 0 });
+    expect(store.matches()[0].status).toBe('live');
+
+    store.applyLiveEvent({
+      kind: 'match_score_updated',
+      matchId: mockMatch.id,
+      homeScore: 3,
+      awayScore: 2,
+    });
+    expect(store.selectedMatch()?.score).toEqual({ home: 3, away: 2 });
+
+    store.applyLiveEvent({
+      kind: 'match_finished',
+      matchId: mockMatch.id,
+      homeScore: 3,
+      awayScore: 2,
+      status: 'finished',
+    });
+    expect(store.selectedMatch()?.status).toBe('finished');
+    expect(store.matches()[0].status).toBe('finished');
+  });
 });

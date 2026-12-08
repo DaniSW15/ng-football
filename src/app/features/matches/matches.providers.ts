@@ -18,6 +18,7 @@ import { StartMatchUsecase } from '@matches/application/start-match-usecase';
 import { UpdateMatchScoreUsecase } from '@matches/application/update-match-score-usecase';
 import { FinishMatchUsecase } from '@matches/application/finish-match-usecase';
 import { MatchesStore } from '@matches/presentation/state/matches-store';
+import { MATCH_EVENTS_PROVIDERS } from '@match-events/match-events.providers';
 
 export const MATCHES_PROVIDERS: Provider[] = [
   { provide: MatchRepository, useClass: MatchHttpAdapter },
@@ -35,4 +36,5 @@ export const MATCHES_PROVIDERS: Provider[] = [
   GetSeasonsByCompetitionUsecase,
   GetTeamsUsecase,
   MatchesStore,
+  ...MATCH_EVENTS_PROVIDERS,
 ];

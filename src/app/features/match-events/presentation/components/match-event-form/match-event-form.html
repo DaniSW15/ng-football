@@ -1,0 +1,194 @@
+<section class="event-form-card" aria-labelledby="record-event-heading">
+  <h2 id="record-event-heading">Registrar Evento del Partido</h2>
+  <p class="form-note">Los campos marcados con * son obligatorios.</p>
+
+  <form
+    #eventFormEl
+    [formRoot]="eventForm"
+    aria-labelledby="record-event-heading"
+    novalidate
+  >
+    <div class="grid-row">
+      <div class="field">
+        <label for="event-type-select">
+          Tipo de evento <span aria-hidden="true">*</span>
+        </label>
+        <span id="event-type-hint" class="hint">
+          Goles, tarjetas, sustituciones o VAR
+        </span>
+        @let typeInvalid =
+          eventForm.eventType().invalid() && eventForm.eventType().touched();
+        <select
+          id="event-type-select"
+          [formField]="eventForm.eventType"
+          [attr.aria-invalid]="typeInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            typeInvalid ? 'event-type-hint event-type-error' : 'event-type-hint'
+          "
+        >
+          @for (type of eventTypes; track type) {
+            <option [value]="type">
+              {{ getEventIcon(type) }} {{ getEventLabel(type) }}
+            </option>
+          }
+        </select>
+        @if (typeInvalid) {
+          <span id="event-type-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ eventForm.eventType().errors()[0]?.message ?? 'Tipo inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="event-minute">
+          Minuto <span aria-hidden="true">*</span>
+        </label>
+        <span id="event-minute-hint" class="hint">Entero entre 0 y 140</span>
+        @let minInvalid =
+          eventForm.minute().invalid() && eventForm.minute().touched();
+        <input
+          id="event-minute"
+          type="text"
+          inputmode="numeric"
+          [formField]="eventForm.minute"
+          [attr.aria-invalid]="minInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            minInvalid
+              ? 'event-minute-hint event-minute-error'
+              : 'event-minute-hint'
+          "
+        />
+        @if (minInvalid) {
+          <span id="event-minute-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ eventForm.minute().errors()[0]?.message ?? 'Minuto inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="event-extra-minute">Minuto añadido</label>
+        <span id="event-extra-hint" class="hint">Opcional (entero ≥ 0)</span>
+        @let extraInvalid =
+          eventForm.extraMinute().invalid() &&
+          eventForm.extraMinute().touched();
+        <input
+          id="event-extra-minute"
+          type="text"
+          inputmode="numeric"
+          [formField]="eventForm.extraMinute"
+          [attr.aria-invalid]="extraInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            extraInvalid
+              ? 'event-extra-hint event-extra-error'
+              : 'event-extra-hint'
+          "
+        />
+        @if (extraInvalid) {
+          <span id="event-extra-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ eventForm.extraMinute().errors()[0]?.message ?? 'Añadido inválido.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="grid-row">
+      <div class="field">
+        <label for="event-team-select">Equipo</label>
+        <span id="event-team-hint" class="hint">Opcional según el evento</span>
+        <select
+          id="event-team-select"
+          [formField]="eventForm.teamId"
+          aria-describedby="event-team-hint"
+        >
+          <option value="">— Sin equipo específico —</option>
+          @for (team of teamOptions(); track team.id) {
+            <option [value]="team.id">{{ team.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="event-player-select">Jugador principal</label>
+        <span id="event-player-hint" class="hint">
+          Autor, amonestado o jugador saliente
+        </span>
+        <select
+          id="event-player-select"
+          [formField]="eventForm.playerId"
+          aria-describedby="event-player-hint"
+        >
+          <option value="">— Ninguno / sin especificar —</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ getPlayerLabel(player) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="event-related-player-select">Jugador relacionado</label>
+        <span id="event-related-hint" class="hint">
+          Asistente o jugador entrante (debe ser distinto)
+        </span>
+        @let relInvalid =
+          eventForm.relatedPlayerId().invalid() &&
+          eventForm.relatedPlayerId().touched();
+        <select
+          id="event-related-player-select"
+          [formField]="eventForm.relatedPlayerId"
+          [attr.aria-invalid]="relInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            relInvalid
+              ? 'event-related-hint event-related-error'
+              : 'event-related-hint'
+          "
+        >
+          <option value="">— Ninguno —</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ getPlayerLabel(player) }}</option>
+          }
+        </select>
+        @if (relInvalid) {
+          <span id="event-related-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ eventForm.relatedPlayerId().errors()[0]?.message ?? 'Jugador inválido.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="event-detail-json">Detalle JSON adicional (opcional)</label>
+      <span id="event-detail-hint" class="hint">
+        Ejemplo: &#123;"body_part": "right_foot", "xg": 0.42&#125;
+      </span>
+      @let jsonInvalid =
+        eventForm.detailJson().invalid() && eventForm.detailJson().touched();
+      <textarea
+        id="event-detail-json"
+        rows="2"
+        [formField]="eventForm.detailJson"
+        [attr.aria-invalid]="jsonInvalid ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          jsonInvalid
+            ? 'event-detail-hint event-detail-error'
+            : 'event-detail-hint'
+        "
+      ></textarea>
+      @if (jsonInvalid) {
+        <span id="event-detail-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ eventForm.detailJson().errors()[0]?.message ?? 'JSON inválido.' }}
+        </span>
+      }
+    </div>
+
+    <button type="submit" [disabled]="eventForm().submitting()">
+      {{
+        eventForm().submitting() ? 'Registrando evento...' : 'Registrar evento'
+      }}
+    </button>
+  </form>
+</section>

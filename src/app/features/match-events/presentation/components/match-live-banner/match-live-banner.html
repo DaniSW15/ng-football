@@ -1,0 +1,28 @@
+<section class="live-banner" [class]="connectionState()" aria-label="Estado de conexión en tiempo real">
+  <div class="status-info" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <div>
+      <strong>{{ statusLabel() }}</strong>
+      @if (handshakeMessage(); as msg) {
+        <span class="meta"> · {{ msg }}</span>
+      }
+      @if (lastHeartbeatAt(); as pingTime) {
+        <span class="meta"> · Último ping/pong: {{ pingTime | date: 'mediumTime' }}</span>
+      }
+      @if (errorMessage(); as err) {
+        <span class="err"> · {{ err }}</span>
+      }
+    </div>
+  </div>
+
+  @if (connectionState() !== 'connected') {
+    <button
+      type="button"
+      class="btn-reconnect"
+      [disabled]="connectionState() === 'connecting'"
+      (click)="onReconnect()"
+    >
+      🔄 Reconectar
+    </button>
+  }
+</section>

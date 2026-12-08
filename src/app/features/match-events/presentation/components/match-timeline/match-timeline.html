@@ -1,0 +1,71 @@
+<section class="timeline-card" aria-labelledby="timeline-heading">
+  <div class="timeline-header">
+    <h2 id="timeline-heading">Minuto a Minuto</h2>
+    <span class="count-badge">{{ events().length }} eventos</span>
+  </div>
+
+  @if (loading()) {
+    <p class="empty-msg">Cargando cronología del partido...</p>
+  } @else if (events().length === 0) {
+    <p class="empty-msg">Todavía no se han registrado eventos en este partido.</p>
+  } @else {
+    <ol class="timeline-list">
+      @for (event of events(); track event.id) {
+        <li class="timeline-item" [class]="event.eventType">
+          <div class="minute-pill">
+            {{ formatMinute(event.minute, event.extraMinute) }}
+          </div>
+
+          <div class="event-body">
+            <div class="event-title">
+              <span aria-hidden="true">{{ getIcon(event.eventType) }}</span>
+              <strong>{{ getLabel(event.eventType) }}</strong>
+              @if (getTeamName(event.teamId); as teamName) {
+                <span class="team-chip">{{ teamName }}</span>
+              }
+            </div>
+
+            <div class="event-players">
+              @if (getPlayerName(event.playerId); as mainPlayer) {
+                <span>Jugador: <strong>{{ mainPlayer }}</strong></span>
+              }
+              @if (getPlayerName(event.relatedPlayerId); as relPlayer) {
+                <span class="related">
+                  · Relacionado: <strong>{{ relPlayer }}</strong>
+                </span>
+              }
+            </div>
+
+            @let details = getDetailEntries(event.detail);
+            @if (details.length > 0) {
+              <div class="detail-tags">
+                @for (entry of details; track entry.key) {
+                  <span class="detail-chip">{{ entry.key }}: {{ entry.value }}</span>
+                }
+              </div>
+            }
+
+            <small class="timestamp">
+              Registrado: {{ event.createdAt | date: 'short' }}
+            </small>
+          </div>
+
+          <button
+            type="button"
+            class="btn-delete"
+            [disabled]="mutating()"
+            [attr.aria-label]="
+              'Eliminar evento ' +
+              getLabel(event.eventType) +
+              ' minuto ' +
+              formatMinute(event.minute, event.extraMinute)
+            "
+            (click)="onDelete(event.id)"
+          >
+            🗑️ Eliminar
+          </button>
+        </li>
+      }
+    </ol>
+  }
+</section>

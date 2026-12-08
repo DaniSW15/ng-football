@@ -29,6 +29,7 @@ import { RescheduleMatchUsecase } from '@matches/application/reschedule-match-us
 import { StartMatchUsecase } from '@matches/application/start-match-usecase';
 import { UpdateMatchScoreUsecase } from '@matches/application/update-match-score-usecase';
 import { FinishMatchUsecase } from '@matches/application/finish-match-usecase';
+import { MatchLiveEvent } from '@match-events/domain/match-event-model';
 
 /**
  * Signal-based store para el Bounded Context de Partidos (Matches).
@@ -289,13 +290,45 @@ export class MatchesStore {
   }
 
   private syncUpdatedMatch(updated: Match): void {
+    this.patchMatch(updated.id, () => updated);
+  }
+
+  applyLiveEvent(event: MatchLiveEvent): void {
+    switch (event.kind) {
+      case 'match_started':
+        this.patchMatch(event.matchId, (match) => ({
+          ...match,
+          status: 'live',
+          score: match.score ?? { home: 0, away: 0 },
+        }));
+        break;
+      case 'match_score_updated':
+        this.patchMatch(event.matchId, (match) => ({
+          ...match,
+          score: { home: event.homeScore, away: event.awayScore },
+        }));
+        break;
+      case 'match_finished':
+        this.patchMatch(event.matchId, (match) => ({
+          ...match,
+          status: 'finished',
+          score:
+            event.homeScore !== null && event.awayScore !== null
+              ? { home: event.homeScore, away: event.awayScore }
+              : match.score,
+        }));
+        break;
+    }
+  }
+
+  private patchMatch(matchId: string, updater: (match: Match) => Match): void {
     this.matchesResource.update((current) =>
-      current.map((item) => (item.id === updated.id ? updated : item))
+      current.map((item) => (item.id === matchId ? updater(item) : item))
     );
     if (this.matchDetailResource.hasValue()) {
       const current = this.matchDetailResource.value();
-      if (current?.id === updated.id) {
-        this.matchDetailResource.set(updated);
+      if (current?.id === matchId) {
+        this.matchDetailResource.set(updater(current));
       }
     }
   }

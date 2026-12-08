@@ -34,6 +34,11 @@ export const routes: Routes = [
       import('@matches/matches.routes').then((m) => m.MATCHES_ROUTES),
   },
   {
+    path: 'statistics',
+    loadChildren: () =>
+      import('@statistics/statistics.routes').then((m) => m.STATISTICS_ROUTES),
+  },
+  {
     path: 'auth',
     loadChildren: () =>
       import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),

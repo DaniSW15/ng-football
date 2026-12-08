@@ -1,0 +1,56 @@
+<div
+  tabindex="0"
+  role="region"
+  aria-labelledby="standings-table-caption"
+  class="table-wrapper"
+>
+  <table class="standings-table">
+    <caption id="standings-table-caption">
+      Clasificación de la temporada (selecciona un equipo para ver sus métricas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Pos / Equipo</th>
+        <th scope="col"><abbr title="Partidos jugados">PJ</abbr></th>
+        <th scope="col"><abbr title="Partidos ganados">G</abbr></th>
+        <th scope="col"><abbr title="Partidos empatados">E</abbr></th>
+        <th scope="col"><abbr title="Partidos perdidos">P</abbr></th>
+        <th scope="col"><abbr title="Goles a favor">GF</abbr></th>
+        <th scope="col"><abbr title="Goles en contra">GC</abbr></th>
+        <th scope="col"><abbr title="Diferencia de goles">DG</abbr></th>
+        <th scope="col"><abbr title="Puntos">Pts</abbr></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.teamId) {
+        @let isSelected = selectedTeamId() === row.teamId;
+        <tr [class.is-selected]="isSelected">
+          <th scope="row">
+            <button
+              type="button"
+              class="team-select-btn"
+              [attr.aria-pressed]="isSelected ? 'true' : 'false'"
+              (click)="onSelectTeam(row.teamId)"
+            >
+              <span class="pos-badge">{{ row.position }}</span>
+              <span class="team-name">{{ getTeamName(row.teamId) }}</span>
+              @if (isSelected) {
+                <span class="selected-tag">Activo</span>
+              }
+            </button>
+          </th>
+          <td class="num">{{ row.played }}</td>
+          <td class="num">{{ row.won }}</td>
+          <td class="num">{{ row.drawn }}</td>
+          <td class="num">{{ row.lost }}</td>
+          <td class="num">{{ row.goalsFor }}</td>
+          <td class="num">{{ row.goalsAgainst }}</td>
+          <td class="num">
+            {{ row.goalDifference > 0 ? '+' + row.goalDifference : row.goalDifference }}
+          </td>
+          <td class="num points">{{ row.points }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
