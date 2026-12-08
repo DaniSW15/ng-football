@@ -1,47 +1,44 @@
 import { Routes } from '@angular/router';
+import { authGuard } from '@core';
 
 export const routes: Routes = [
   {
     path: 'teams',
-    loadChildren: () =>
-      import('@teams/teams.routes').then((m) => m.TEAMS_ROUTES),
+    loadChildren: () => import('@teams/teams.routes').then((m) => m.TEAMS_ROUTES),
   },
   {
     path: 'competitions',
     loadChildren: () =>
-      import('@competitions/competitions.routes').then(
-        (m) => m.COMPETITIONS_ROUTES
-      ),
+      import('@competitions/competitions.routes').then((m) => m.COMPETITIONS_ROUTES),
   },
   {
     path: 'seasons',
-    loadChildren: () =>
-      import('@seasons/seasons.routes').then((m) => m.SEASONS_ROUTES),
+    loadChildren: () => import('@seasons/seasons.routes').then((m) => m.SEASONS_ROUTES),
   },
   {
     path: 'players',
-    loadChildren: () =>
-      import('@players/players.routes').then((m) => m.PLAYERS_ROUTES),
+    loadChildren: () => import('@players/players.routes').then((m) => m.PLAYERS_ROUTES),
   },
   {
     path: 'rosters',
-    loadChildren: () =>
-      import('@rosters/rosters.routes').then((m) => m.ROSTERS_ROUTES),
+    loadChildren: () => import('@rosters/rosters.routes').then((m) => m.ROSTERS_ROUTES),
   },
   {
     path: 'matches',
-    loadChildren: () =>
-      import('@matches/matches.routes').then((m) => m.MATCHES_ROUTES),
+    loadChildren: () => import('@matches/matches.routes').then((m) => m.MATCHES_ROUTES),
   },
   {
     path: 'statistics',
-    loadChildren: () =>
-      import('@statistics/statistics.routes').then((m) => m.STATISTICS_ROUTES),
+    loadChildren: () => import('@statistics/statistics.routes').then((m) => m.STATISTICS_ROUTES),
+  },
+  {
+    path: 'agents',
+    canActivate: [authGuard],
+    loadChildren: () => import('@agents/agents.routes').then((m) => m.AGENTS_ROUTES),
   },
   {
     path: 'auth',
-    loadChildren: () =>
-      import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),
+    loadChildren: () => import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },
   { path: '', redirectTo: 'teams', pathMatch: 'full' },
 ];

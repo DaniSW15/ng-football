@@ -11,6 +11,7 @@
     <a routerLink="/rosters" routerLinkActive="active">Plantillas</a>
     <a routerLink="/matches" routerLinkActive="active">Partidos</a>
     <a routerLink="/statistics" routerLinkActive="active">Estadísticas</a>
+    <a routerLink="/agents" routerLinkActive="active">Agentes IA</a>
   </div>
 
   <div class="nav-auth">
@@ -18,9 +19,7 @@
       <a routerLink="/auth/sessions" routerLinkActive="active" class="user-pill">
         👤 {{ user.fullName }} <span class="role-tag">{{ user.role }}</span>
       </a>
-      <button type="button" class="btn-logout" (click)="authStore.logout()">
-        Salir
-      </button>
+      <button type="button" class="btn-logout" (click)="authStore.logout()">Salir</button>
     } @else {
       <a routerLink="/auth/login" routerLinkActive="active">Entrar</a>
       <a routerLink="/auth/register" routerLinkActive="active">Registro</a>

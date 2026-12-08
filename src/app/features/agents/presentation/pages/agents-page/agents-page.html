@@ -1,0 +1,140 @@
+<div class="container">
+  <app-page-header
+    title="🤖 Agentes IA Autónomos & FinOps"
+    subtitle="Scouting semántico, análisis táctico, consultas SQL seguras, streaming SSE y control de cuota mensual"
+  >
+    <div class="header-badges">
+      <span class="badge">{{ store.profiles().length }} perfiles activos</span>
+      @if (store.budget(); as budget) {
+        <span class="badge">
+          {{ budget.remainingTokens }} tokens restantes ({{ budget.period }})
+        </span>
+      }
+    </div>
+  </app-page-header>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.initialLoading()) {
+    <p>Cargando perfiles de agentes y cuota FinOps...</p>
+  } @else {
+    <div class="tabs-shell">
+      <div
+        class="tablist"
+        role="tablist"
+        aria-label="Secciones de agentes IA y FinOps"
+        (keydown)="onTabKeydown($event)"
+      >
+        <button
+          #tabBtn
+          type="button"
+          role="tab"
+          id="tab-chat"
+          class="tab-btn"
+          [attr.aria-selected]="activeTab() === 'chat' ? 'true' : 'false'"
+          [attr.tabindex]="activeTab() === 'chat' ? 0 : -1"
+          (click)="selectTab('chat')"
+        >
+          💬 Chat &amp; Streaming SSE
+        </button>
+
+        <button
+          #tabBtn
+          type="button"
+          role="tab"
+          id="tab-orchestrate"
+          class="tab-btn"
+          [attr.aria-selected]="activeTab() === 'orchestrate' ? 'true' : 'false'"
+          [attr.tabindex]="activeTab() === 'orchestrate' ? 0 : -1"
+          (click)="selectTab('orchestrate')"
+        >
+          🎯 Orquestador Multi-Agente
+        </button>
+
+        <button
+          #tabBtn
+          type="button"
+          role="tab"
+          id="tab-finops"
+          class="tab-btn"
+          [attr.aria-selected]="activeTab() === 'finops' ? 'true' : 'false'"
+          [attr.tabindex]="activeTab() === 'finops' ? 0 : -1"
+          (click)="selectTab('finops')"
+        >
+          💰 Presupuesto FinOps
+        </button>
+      </div>
+
+      <div class="panels-stack">
+        <div
+          role="tabpanel"
+          aria-labelledby="tab-chat"
+          [hidden]="activeTab() === 'chat' ? null : 'until-found'"
+          (beforematch)="selectTab('chat')"
+        >
+          <div class="panel-body">
+            <app-agent-chat-panel
+              [profiles]="store.profiles()"
+              [sessions]="store.sessions()"
+              [selectedSessionId]="store.selectedSessionId()"
+              [selectedProfile]="store.selectedSessionProfile()"
+              [messages]="store.messages()"
+              [loadingMessages]="store.isMessagesLoading()"
+              [mutating]="store.mutating()"
+              [isStreaming]="store.isStreaming()"
+              [streamingUserMessage]="store.streamingUserMessage()"
+              [streamingAssistantText]="store.streamingAssistantText()"
+              [streamingToolCalls]="store.streamingToolCalls()"
+              [lastTurnMetrics]="store.lastTurnMetrics()"
+              [createSessionSubmit]="createSessionSubmit"
+              [sendSyncSubmit]="sendSyncSubmit"
+              (sessionSelected)="store.selectSession($event)"
+              (sendStreamRequested)="store.sendTurnStream($event)"
+              (cancelStreamRequested)="store.cancelStream()"
+            />
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          aria-labelledby="tab-orchestrate"
+          [hidden]="activeTab() === 'orchestrate' ? null : 'until-found'"
+          (beforematch)="selectTab('orchestrate')"
+        >
+          <div class="panel-body">
+            <app-agent-orchestrator-panel
+              [orchestrating]="store.orchestrating()"
+              [result]="store.orchestrationResult()"
+              [submitOrchestrate]="orchestrateSubmit"
+            />
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          aria-labelledby="tab-finops"
+          [hidden]="activeTab() === 'finops' ? null : 'until-found'"
+          (beforematch)="selectTab('finops')"
+        >
+          <div class="panel-body">
+            <app-finops-budget-panel
+              [budget]="store.budget()"
+              [isAdmin]="store.isAdmin()"
+              [currentUserId]="store.currentUserId()"
+              [mutating]="store.mutating()"
+              [submitSetBudget]="setBudgetSubmit"
+              [submitUnlockBudget]="unlockBudgetSubmit"
+              (refreshRequested)="store.refreshBudget()"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

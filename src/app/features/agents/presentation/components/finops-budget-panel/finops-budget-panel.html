@@ -1,0 +1,210 @@
+<div class="finops-stack">
+  <section class="finops-card" aria-labelledby="my-budget-heading">
+    <div class="card-head">
+      <div>
+        <h2 id="my-budget-heading">Mi Cuota FinOps de Tokens</h2>
+        @if (budget(); as data) {
+          <p class="subtitle">
+            Periodo mensual UTC: <strong>{{ data.period }}</strong>
+          </p>
+        }
+      </div>
+      <button type="button" class="btn-secondary" (click)="refreshRequested.emit()">
+        🔄 Actualizar cuota
+      </button>
+    </div>
+
+    @if (budget(); as data) {
+      <div class="status-row">
+        <span class="status-badge" [class.locked]="data.isLocked">
+          {{ data.isLocked ? '🔒 Bloqueado' : '✅ Cuota activa' }}
+        </span>
+        <span class="usage-text">
+          {{ data.totalUsedTokens | number }} / {{ data.maxBudgetTokens | number }} tokens ({{
+            usagePercent()
+          }}%)
+        </span>
+      </div>
+
+      @if (data.lockReason) {
+        <p class="lock-reason">Motivo de bloqueo: {{ data.lockReason }}</p>
+      }
+
+      <progress
+        class="token-progress"
+        [value]="data.totalUsedTokens"
+        [max]="data.maxBudgetTokens || 1"
+        [attr.aria-label]="'Uso de tokens: ' + usagePercent() + '%'"
+      ></progress>
+
+      <dl class="metrics-grid">
+        <div class="metric">
+          <dt>Tokens disponibles</dt>
+          <dd>{{ data.remainingTokens | number }}</dd>
+        </div>
+        <div class="metric">
+          <dt>Prompt usados</dt>
+          <dd>{{ data.usedPromptTokens | number }}</dd>
+        </div>
+        <div class="metric">
+          <dt>Completion usados</dt>
+          <dd>{{ data.usedCompletionTokens | number }}</dd>
+        </div>
+        <div class="metric">
+          <dt>Tope mensual</dt>
+          <dd>{{ data.maxBudgetTokens | number }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="empty-note">Cargando presupuesto FinOps...</p>
+    }
+  </section>
+
+  @if (isAdmin()) {
+    <div class="admin-grid">
+      <section class="finops-card" aria-labelledby="admin-set-budget-heading">
+        <div class="admin-head">
+          <h2 id="admin-set-budget-heading">Asignar Presupuesto (Admin)</h2>
+          @if (currentUserId()) {
+            <button type="button" class="btn-link" (click)="useMyUserId()">Usar mi UUID</button>
+          }
+        </div>
+
+        <form
+          #setBudgetFormEl
+          [formRoot]="setBudgetForm"
+          aria-labelledby="admin-set-budget-heading"
+          novalidate
+        >
+          <div class="field">
+            <label for="budget-user-id"> UUID del usuario <span aria-hidden="true">*</span> </label>
+            <span id="budget-uid-hint" class="hint"> Identificador UUID del usuario objetivo </span>
+            @let uidInvalid = setBudgetForm.userId().invalid() && setBudgetForm.userId().touched();
+            <input
+              id="budget-user-id"
+              type="text"
+              [formField]="setBudgetForm.userId"
+              [attr.aria-invalid]="uidInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                uidInvalid ? 'budget-uid-hint budget-uid-error' : 'budget-uid-hint'
+              "
+            />
+            @if (uidInvalid) {
+              <span id="budget-uid-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ setBudgetForm.userId().errors()[0]?.message ?? 'UUID inválido.' }}
+              </span>
+            }
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="budget-period">Periodo (YYYY-MM)</label>
+              <span id="budget-period-hint" class="hint"> Vacío usa {{ currentUtcPeriod }} </span>
+              @let perInvalid =
+                setBudgetForm.period().invalid() && setBudgetForm.period().touched();
+              <input
+                id="budget-period"
+                type="text"
+                [formField]="setBudgetForm.period"
+                [attr.aria-invalid]="perInvalid ? 'true' : 'false'"
+                [attr.aria-describedby]="
+                  perInvalid ? 'budget-period-hint budget-period-error' : 'budget-period-hint'
+                "
+              />
+              @if (perInvalid) {
+                <span id="budget-period-error" class="error-hint">
+                  <span role="img" aria-label="Error">❌</span>
+                  {{ setBudgetForm.period().errors()[0]?.message ?? 'Periodo inválido.' }}
+                </span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="budget-max-tokens">
+                Límite de tokens <span aria-hidden="true">*</span>
+              </label>
+              <span id="budget-max-hint" class="hint">Entero mayor que 0</span>
+              @let maxInvalid =
+                setBudgetForm.maxBudgetTokens().invalid() &&
+                setBudgetForm.maxBudgetTokens().touched();
+              <input
+                id="budget-max-tokens"
+                type="text"
+                inputmode="numeric"
+                [formField]="setBudgetForm.maxBudgetTokens"
+                [attr.aria-invalid]="maxInvalid ? 'true' : 'false'"
+                [attr.aria-describedby]="
+                  maxInvalid ? 'budget-max-hint budget-max-error' : 'budget-max-hint'
+                "
+              />
+              @if (maxInvalid) {
+                <span id="budget-max-error" class="error-hint">
+                  <span role="img" aria-label="Error">❌</span>
+                  {{ setBudgetForm.maxBudgetTokens().errors()[0]?.message ?? 'Valor inválido.' }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="mutating() || setBudgetForm().submitting()"
+          >
+            Guardar presupuesto
+          </button>
+        </form>
+      </section>
+
+      <section class="finops-card" aria-labelledby="admin-unlock-heading">
+        <h2 id="admin-unlock-heading">Desbloquear Cuota Mensual (Admin)</h2>
+        <p class="subtitle">
+          Reactiva manualmente el presupuesto del mes actual si fue bloqueado por límite o abuso.
+        </p>
+
+        <form
+          #unlockBudgetFormEl
+          [formRoot]="unlockBudgetForm"
+          aria-labelledby="admin-unlock-heading"
+          novalidate
+        >
+          <div class="field">
+            <label for="unlock-user-id"> UUID del usuario <span aria-hidden="true">*</span> </label>
+            <span id="unlock-uid-hint" class="hint"> UUID cuyo presupuesto será desbloqueado </span>
+            @let unlockInvalid =
+              unlockBudgetForm.userId().invalid() && unlockBudgetForm.userId().touched();
+            <input
+              id="unlock-user-id"
+              type="text"
+              [formField]="unlockBudgetForm.userId"
+              [attr.aria-invalid]="unlockInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                unlockInvalid ? 'unlock-uid-hint unlock-uid-error' : 'unlock-uid-hint'
+              "
+            />
+            @if (unlockInvalid) {
+              <span id="unlock-uid-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ unlockBudgetForm.userId().errors()[0]?.message ?? 'UUID inválido.' }}
+              </span>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="btn-secondary"
+            [disabled]="mutating() || unlockBudgetForm().submitting()"
+          >
+            🔓 Desbloquear usuario
+          </button>
+        </form>
+      </section>
+    </div>
+  } @else {
+    <p class="admin-note">
+      La configuración y desbloqueo de presupuestos globales requiere rol
+      <strong>admin</strong> (permiso <code>users:manage</code>).
+    </p>
+  }
+</div>

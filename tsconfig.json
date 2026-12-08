@@ -57,6 +57,9 @@
       "@match-events/*": [
         "./src/app/features/match-events/*"
       ],
+      "@agents/*": [
+        "./src/app/features/agents/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

@@ -1,0 +1,321 @@
+<div class="chat-workspace">
+  <aside class="sidebar" aria-label="Sesiones y creación de agente">
+    <section class="panel-card" aria-labelledby="new-session-heading">
+      <h2 id="new-session-heading">Nueva Sesión con Agente</h2>
+      <p class="form-note">Los campos marcados con * son obligatorios.</p>
+
+      <form
+        #sessionFormEl
+        [formRoot]="sessionForm"
+        aria-labelledby="new-session-heading"
+        novalidate
+      >
+        <div class="field">
+          <label for="agent-code-select">
+            Agente especializado <span aria-hidden="true">*</span>
+          </label>
+          <span id="agent-code-hint" class="hint"> Selecciona el rol de análisis deportivo </span>
+          @let codeInvalid = sessionForm.agentCode().invalid() && sessionForm.agentCode().touched();
+          <select
+            id="agent-code-select"
+            [formField]="sessionForm.agentCode"
+            [attr.aria-invalid]="codeInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              codeInvalid ? 'agent-code-hint agent-code-error' : 'agent-code-hint'
+            "
+          >
+            @if (profiles().length > 0) {
+              @for (profile of profiles(); track profile.id) {
+                <option [value]="profile.code" [disabled]="!profile.isActive">
+                  {{ getCodeIcon(profile.code) }} {{ profile.name }} ({{ profile.modelName }})
+                </option>
+              }
+            } @else {
+              @for (code of agentCodes; track code) {
+                <option [value]="code">{{ getCodeIcon(code) }} {{ getCodeLabel(code) }}</option>
+              }
+            }
+          </select>
+          @if (codeInvalid) {
+            <span id="agent-code-error" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ sessionForm.agentCode().errors()[0]?.message ?? 'Agente inválido.' }}
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="session-title-input">Título (opcional)</label>
+          <span id="session-title-hint" class="hint">Máx. 200 caracteres</span>
+          @let titleInvalid = sessionForm.title().invalid() && sessionForm.title().touched();
+          <input
+            id="session-title-input"
+            type="text"
+            [formField]="sessionForm.title"
+            [attr.aria-invalid]="titleInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              titleInvalid ? 'session-title-hint session-title-error' : 'session-title-hint'
+            "
+          />
+          @if (titleInvalid) {
+            <span id="session-title-error" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ sessionForm.title().errors()[0]?.message ?? 'Título inválido.' }}
+            </span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="session-context-input">Contexto JSON (opcional)</label>
+          <span id="session-context-hint" class="hint">
+            Ej.: &#123;"competition": "LaLiga"&#125;
+          </span>
+          @let ctxInvalid =
+            sessionForm.contextMetadataJson().invalid() &&
+            sessionForm.contextMetadataJson().touched();
+          <textarea
+            id="session-context-input"
+            rows="2"
+            [formField]="sessionForm.contextMetadataJson"
+            [attr.aria-invalid]="ctxInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              ctxInvalid ? 'session-context-hint session-context-error' : 'session-context-hint'
+            "
+          ></textarea>
+          @if (ctxInvalid) {
+            <span id="session-context-error" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ sessionForm.contextMetadataJson().errors()[0]?.message ?? 'JSON inválido.' }}
+            </span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="sessionForm().submitting() || mutating()"
+        >
+          {{ sessionForm().submitting() ? 'Creando...' : '+ Crear sesión' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="panel-card" aria-labelledby="sessions-list-heading">
+      <h2 id="sessions-list-heading">Mis Sesiones ({{ sessions().length }})</h2>
+      @if (sessions().length === 0) {
+        <p class="empty-note">Aún no tienes sesiones. Crea una arriba.</p>
+      } @else {
+        <ul class="session-list">
+          @for (session of sessions(); track session.id) {
+            @let active = selectedSessionId() === session.id;
+            <li>
+              <button
+                type="button"
+                class="session-item"
+                [class.selected]="active"
+                [attr.aria-current]="active ? 'true' : null"
+                (click)="sessionSelected.emit(session.id)"
+              >
+                <span class="session-title">{{ session.title }}</span>
+                <small class="session-meta">
+                  Estado: {{ session.status }} ·
+                  {{ session.updatedAt | date: 'short' }}
+                </small>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </aside>
+
+  <section class="conversation-panel" aria-label="Conversación con agente">
+    @if (!selectedSessionId()) {
+      <div class="empty-conversation">
+        <p>
+          Selecciona una sesión existente o crea una nueva para iniciar una consulta en tiempo real
+          con herramientas deportivas y SQL seguro.
+        </p>
+      </div>
+    } @else {
+      @if (selectedProfile(); as prof) {
+        <header class="profile-banner">
+          <div>
+            <h3>{{ getCodeIcon(prof.code) }} {{ prof.name }}</h3>
+            <p>{{ prof.description }}</p>
+          </div>
+          <div class="profile-badges">
+            <span class="badge">{{ prof.modelName }}</span>
+            <span class="badge">Temp {{ prof.temperature }}</span>
+            <span class="badge">{{ prof.toolsEnabled.length }} tools</span>
+          </div>
+        </header>
+      }
+
+      <div class="messages-viewport" aria-live="polite">
+        @if (loadingMessages()) {
+          <p class="empty-note">Cargando historial de mensajes...</p>
+        } @else if (messages().length === 0 && !isStreaming()) {
+          <p class="empty-note">
+            Sesión lista. Envía tu primera pregunta táctica, de scouting o SQL.
+          </p>
+        }
+
+        @for (msg of messages(); track msg.id) {
+          <article class="msg-bubble" [class]="msg.role">
+            <header class="msg-head">
+              <strong>
+                {{ msg.role === 'user' ? 'Tú' : msg.role === 'tool' ? 'Herramienta' : 'Agente IA' }}
+              </strong>
+              <span>
+                @if (msg.tokenCount > 0) {
+                  {{ msg.tokenCount }} tokens ·
+                }
+                {{ msg.createdAt | date: 'shortTime' }}
+              </span>
+            </header>
+
+            @if (msg.thoughtProcess) {
+              <details class="msg-details">
+                <summary>Proceso de razonamiento</summary>
+                <pre>{{ msg.thoughtProcess }}</pre>
+              </details>
+            }
+
+            @if (msg.toolCalls.length > 0) {
+              <div class="tool-calls-list">
+                @for (tc of msg.toolCalls; track tc.id) {
+                  <details class="tool-chip">
+                    <summary>🛠️ Llamada: {{ tc.name }}</summary>
+                    <pre>{{ tc.arguments | json }}</pre>
+                  </details>
+                }
+              </div>
+            }
+
+            <div class="msg-content">{{ msg.content }}</div>
+          </article>
+        }
+
+        @if (
+          isStreaming() ||
+          streamingUserMessage() ||
+          streamingAssistantText() ||
+          streamingToolCalls().length > 0
+        ) {
+          @if (streamingUserMessage(); as userEv) {
+            <article class="msg-bubble user">
+              <header class="msg-head"><strong>Tú</strong><span>En vivo</span></header>
+              <div class="msg-content">{{ userEv.content }}</div>
+            </article>
+          }
+
+          <article class="msg-bubble assistant streaming">
+            <header class="msg-head">
+              <strong>Agente IA (SSE)</strong>
+              <span>{{ isStreaming() ? 'Transmitiendo...' : 'Sincronizando...' }}</span>
+            </header>
+
+            @if (streamingToolCalls().length > 0) {
+              <div class="tool-calls-list">
+                @for (tc of streamingToolCalls(); track tc.id) {
+                  <details class="tool-chip" open>
+                    <summary>
+                      🛠️ {{ tc.name }}
+                      @if (tc.result !== undefined) {
+                        — completada
+                      } @else {
+                        — ejecutando...
+                      }
+                    </summary>
+                    <pre>{{ tc.arguments | json }}</pre>
+                    @if (tc.result !== undefined) {
+                      <pre class="tool-result">{{ tc.result }}</pre>
+                    }
+                  </details>
+                }
+              </div>
+            }
+
+            <div class="msg-content">
+              {{ streamingAssistantText() || 'Procesando consulta...' }}
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (lastTurnMetrics(); as metrics) {
+        <div class="metrics-strip">
+          @if (metrics.latencyMs !== null) {
+            <span
+              >Latencia: <strong>{{ metrics.latencyMs }} ms</strong></span
+            >
+          }
+          <span
+            >Prompt: <strong>{{ metrics.promptTokens }}</strong> tokens</span
+          >
+          <span
+            >Completion: <strong>{{ metrics.completionTokens }}</strong> tokens</span
+          >
+        </div>
+      }
+
+      <form
+        #turnFormEl
+        class="composer-form"
+        [formRoot]="turnForm"
+        aria-label="Enviar mensaje al agente"
+        novalidate
+      >
+        <div class="field">
+          <label for="agent-message-input"> Mensaje <span aria-hidden="true">*</span> </label>
+          <span id="agent-message-hint" class="hint"> De 1 a 10,000 caracteres </span>
+          @let msgInvalid = turnForm.message().invalid() && turnForm.message().touched();
+          <textarea
+            id="agent-message-input"
+            rows="3"
+            [formField]="turnForm.message"
+            [attr.aria-invalid]="msgInvalid ? 'true' : 'false'"
+            [attr.aria-describedby]="
+              msgInvalid ? 'agent-message-hint agent-message-error' : 'agent-message-hint'
+            "
+          ></textarea>
+          @if (msgInvalid) {
+            <span id="agent-message-error" class="error-hint">
+              <span role="img" aria-label="Error">❌</span>
+              {{ turnForm.message().errors()[0]?.message ?? 'Mensaje inválido.' }}
+            </span>
+          }
+        </div>
+
+        <div class="composer-actions">
+          <label class="stream-toggle">
+            <input
+              type="checkbox"
+              [checked]="useStreaming()"
+              (change)="onToggleStreaming($event)"
+            />
+            <span>Streaming SSE en tiempo real</span>
+          </label>
+
+          <div class="btn-group">
+            @if (isStreaming()) {
+              <button type="button" class="btn-stop" (click)="cancelStreamRequested.emit()">
+                ⏹️ Detener stream
+              </button>
+            }
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="isStreaming() || mutating() || turnForm().submitting()"
+            >
+              {{
+                isStreaming() ? 'Respondiendo...' : mutating() ? 'Ejecutando...' : 'Enviar consulta'
+              }}
+            </button>
+          </div>
+        </div>
+      </form>
+    }
+  </section>
+</div>
