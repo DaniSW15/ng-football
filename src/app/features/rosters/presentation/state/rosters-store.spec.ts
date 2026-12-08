@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { GetCompetitionsUsecase } from '@competitions/application/get-competitions-usecase';
 import { GetSeasonsByCompetitionUsecase } from '@seasons/application/get-seasons-by-competition-usecase';
 import { GetTeamsUsecase } from '@teams/application/get-teams-usecase';
@@ -83,6 +83,11 @@ describe('RostersStore', () => {
                   name: 'Real Madrid CF',
                   createdAt: '2026-11-25T01:00:00Z',
                 },
+                {
+                  id: '99999999-9999-9999-9999-999999999999',
+                  name: 'FC Barcelona',
+                  createdAt: '2026-11-25T01:00:00Z',
+                },
               ]),
           },
         },
@@ -111,10 +116,10 @@ describe('RostersStore', () => {
     store = TestBed.inject(RostersStore);
   });
 
-  it('should be created and load reference data and active roster', () => {
-    expect(store).toBeTruthy();
-
+  it('should load catalogs, resolve linkedSeasonId, and fetch active roster via rxResource', () => {
     store.loadReferenceData();
+    TestBed.tick();
+    TestBed.tick();
 
     expect(store.selectedTeamId()).toBe(mockRoster.teamId);
     expect(store.selectedSeasonId()).toBe(mockRoster.seasonId);
@@ -125,8 +130,54 @@ describe('RostersStore', () => {
     expect(store.memberships()).toEqual([mockRoster]);
   });
 
-  it('should update membership endDate on closeMembership', async () => {
-    store.memberships.set([mockRoster]);
+  it('should cancel stale in-flight request when selectedTeamId changes rapidly', () => {
+    const slowTeam$ = new Subject<Roster[]>();
+    const fastTeamRoster: Roster = {
+      ...mockRoster,
+      id: '66666666-6666-6666-6666-666666666666',
+      teamId: '99999999-9999-9999-9999-999999999999',
+      shirtNumber: 10,
+    };
+
+    getRosterSpy.mockImplementation((teamId: string) => {
+      if (teamId === mockRoster.teamId) {
+        return slowTeam$.asObservable();
+      }
+      return of([fastTeamRoster]);
+    });
+
+    store.loadReferenceData();
+    TestBed.tick();
+    TestBed.tick();
+
+    expect(store.isLoading()).toBe(true);
+    expect(slowTeam$.observed).toBe(true);
+
+    store.selectTeam('99999999-9999-9999-9999-999999999999');
+    TestBed.tick();
+
+    // La suscripción previa fue cancelada automáticamente por rxResource
+    expect(slowTeam$.observed).toBe(false);
+    expect(store.memberships()).toEqual([fastTeamRoster]);
+  });
+
+  it('should expose rxResource error safely without throwing when reading memberships', () => {
+    getRosterSpy.mockReturnValueOnce(
+      throwError(() => new Error('No se pudo cargar la plantilla.'))
+    );
+
+    store.loadReferenceData();
+    TestBed.tick();
+    TestBed.tick();
+
+    expect(store.error()).toBe('No se pudo cargar la plantilla.');
+    expect(store.memberships()).toEqual([]);
+  });
+
+  it('should update rosterResource locally on createMembership and closeMembership', async () => {
+    store.loadReferenceData();
+    TestBed.tick();
+    TestBed.tick();
 
     const result = await store.closeMembership(mockRoster.id, {
       endDate: '2026-06-30',
