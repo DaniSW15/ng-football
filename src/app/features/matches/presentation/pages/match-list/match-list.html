@@ -1,0 +1,126 @@
+<div class="container">
+  <app-page-header
+    title="🗓️ Partidos"
+    subtitle="Programación, seguimiento en vivo y marcadores por temporada"
+  >
+    <span class="badge">{{ store.matchCount() }} partidos</span>
+  </app-page-header>
+
+  <search class="filter-panel" aria-label="Filtrar partidos">
+    <div class="context-row">
+      <div class="filter-field">
+        <label for="match-competition-select">Competición</label>
+        <select
+          id="match-competition-select"
+          name="competition_id"
+          [value]="store.selectedCompetitionId() ?? ''"
+          (change)="onCompetitionChange($event)"
+        >
+          @if (store.competitions().length === 0) {
+            <option value="">No hay competiciones disponibles</option>
+          } @else {
+            <option value="">— Selecciona competición —</option>
+            @for (competition of store.competitions(); track competition.id) {
+              <option [value]="competition.id">{{ competition.name }}</option>
+            }
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="match-season-select">Temporada</label>
+        <select
+          id="match-season-select"
+          name="season_id"
+          [value]="store.selectedSeasonId() ?? ''"
+          (change)="onSeasonChange($event)"
+        >
+          @if (store.seasons().length === 0) {
+            <option value="">Sin temporadas</option>
+          } @else {
+            <option value="">— Selecciona temporada —</option>
+            @for (season of store.seasons(); track season.id) {
+              <option [value]="season.id">{{ season.name }}</option>
+            }
+          }
+        </select>
+      </div>
+    </div>
+
+    <form (submit)="onFilterSubmit($event)" class="filter-form">
+      <div class="filter-field">
+        <label for="match-status-filter">Estado</label>
+        <select
+          id="match-status-filter"
+          name="status"
+          [value]="statusDraft()"
+          (change)="onStatusChange($event)"
+        >
+          <option value="">Todos los estados</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ getStatusText(status) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="match-matchday-filter">Jornada</label>
+        <input
+          id="match-matchday-filter"
+          name="matchday"
+          type="text"
+          inputmode="numeric"
+          [value]="matchdayDraft()"
+          (input)="onMatchdayInput($event)"
+          placeholder="Ej: 14"
+        />
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn-search">Filtrar</button>
+        <button type="button" class="btn-clear" (click)="onClearFilters()">
+          Limpiar
+        </button>
+      </div>
+    </form>
+  </search>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.selectedSeasonId(); as seasonId) {
+    <app-match-form
+      [teams]="store.teams()"
+      [seasonId]="seasonId"
+      [seasonName]="store.seasonById().get(seasonId)?.name ?? null"
+      [submitSchedule]="scheduleMatchHandler"
+    />
+
+    @if (store.isLoading()) {
+      <p>Cargando partidos...</p>
+    }
+
+    <div class="matches-grid">
+      @for (match of store.matches(); track match.id) {
+        <app-match-card [match]="match" [teamById]="store.teamById()" />
+      } @empty {
+        @if (!store.isLoading()) {
+          <app-empty-state
+            icon="🗓️"
+            message="No hay partidos registrados con los filtros actuales."
+          />
+        }
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="🏆"
+      message="Selecciona una competición y una temporada para consultar o programar partidos."
+    />
+  }
+</div>

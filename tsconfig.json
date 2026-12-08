@@ -48,6 +48,9 @@
       "@rosters/*": [
         "./src/app/features/rosters/*"
       ],
+      "@matches/*": [
+        "./src/app/features/matches/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

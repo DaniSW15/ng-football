@@ -1,0 +1,310 @@
+<div class="container">
+  <nav class="breadcrumb" aria-label="Navegación">
+    <a routerLink="/matches" class="back-link">← Volver a partidos</a>
+  </nav>
+
+  @if (store.isDetailLoading()) {
+    <p>Cargando detalle del partido...</p>
+  }
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.selectedMatch(); as match) {
+    <app-page-header
+      [title]="
+        '⚽ ' + getTeamName(match.homeTeamId) + ' vs ' + getTeamName(match.awayTeamId)
+      "
+      [subtitle]="
+        (match.matchday !== null ? 'Jornada ' + match.matchday + ' · ' : '') +
+        (match.kickoffAt | date: 'medium')
+      "
+    >
+      <div class="header-meta">
+        <span class="status-badge" [class]="match.status">
+          {{ getStatusText() }}
+        </span>
+        <span class="badge">Versión {{ match.version }}</span>
+      </div>
+    </app-page-header>
+
+    <section class="scoreboard-banner" aria-label="Marcador del partido">
+      <div class="team home">{{ getTeamName(match.homeTeamId) }}</div>
+      <div class="center-score">
+        @if (match.score; as score) {
+          <span class="score-value">{{ score.home }} - {{ score.away }}</span>
+        } @else {
+          <span class="score-placeholder">vs</span>
+        }
+        <small>Actualizado: {{ match.updatedAt | date: 'short' }}</small>
+      </div>
+      <div class="team away">{{ getTeamName(match.awayTeamId) }}</div>
+    </section>
+
+    @if (canStart()) {
+      <section class="action-card">
+        <h2>Iniciar Partido</h2>
+        <p>
+          Cambia el estado a <strong>En vivo (live)</strong> con marcador inicial
+          0 - 0 y emite evento en tiempo real.
+        </p>
+        <button
+          type="button"
+          class="btn-start"
+          [disabled]="store.mutating()"
+          (click)="onStartMatch()"
+        >
+          {{ store.mutating() ? 'Iniciando...' : '▶️ Iniciar partido' }}
+        </button>
+      </section>
+    }
+
+    <div class="actions-grid">
+      @if (canReschedule()) {
+        <section class="action-card" aria-labelledby="reschedule-heading">
+          <h2 id="reschedule-heading">Reprogramar Partido</h2>
+          <form
+            #rescheduleFormEl
+            [formRoot]="rescheduleForm"
+            aria-labelledby="reschedule-heading"
+            novalidate
+          >
+            <div class="field">
+              <label for="reschedule-kickoff">
+                Nueva fecha y hora <span aria-hidden="true">*</span>
+              </label>
+              <span id="reschedule-kickoff-hint" class="hint">
+                Se enviará en formato UTC ISO 8601
+              </span>
+              @let rkInvalid =
+                rescheduleForm.kickoffAt().invalid() &&
+                rescheduleForm.kickoffAt().touched();
+              <input
+                id="reschedule-kickoff"
+                type="datetime-local"
+                [formField]="rescheduleForm.kickoffAt"
+                [attr.aria-invalid]="rkInvalid ? 'true' : 'false'"
+                [attr.aria-describedby]="
+                  rkInvalid
+                    ? 'reschedule-kickoff-hint reschedule-kickoff-error'
+                    : 'reschedule-kickoff-hint'
+                "
+              />
+              @if (rkInvalid) {
+                <span id="reschedule-kickoff-error" class="error-hint">
+                  <span role="img" aria-label="Error">❌</span>
+                  {{ rescheduleForm.kickoffAt().errors()[0]?.message ?? 'Fecha inválida.' }}
+                </span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="reschedule-matchday">Jornada (opcional)</label>
+              <span id="reschedule-day-hint" class="hint">
+                Entero mayor que 0
+              </span>
+              @let rdInvalid =
+                rescheduleForm.matchday().invalid() &&
+                rescheduleForm.matchday().touched();
+              <input
+                id="reschedule-matchday"
+                type="text"
+                inputmode="numeric"
+                [formField]="rescheduleForm.matchday"
+                [attr.aria-invalid]="rdInvalid ? 'true' : 'false'"
+                [attr.aria-describedby]="
+                  rdInvalid
+                    ? 'reschedule-day-hint reschedule-day-error'
+                    : 'reschedule-day-hint'
+                "
+              />
+              @if (rdInvalid) {
+                <span id="reschedule-day-error" class="error-hint">
+                  <span role="img" aria-label="Error">❌</span>
+                  {{ rescheduleForm.matchday().errors()[0]?.message ?? 'Jornada inválida.' }}
+                </span>
+              }
+            </div>
+
+            <button type="submit" [disabled]="rescheduleForm().submitting()">
+              {{
+                rescheduleForm().submitting()
+                  ? 'Reprogramando...'
+                  : 'Guardar programación'
+              }}
+            </button>
+          </form>
+        </section>
+      }
+
+      @if (canUpdateScore()) {
+        <section class="action-card" aria-labelledby="live-score-heading">
+          <h2 id="live-score-heading">Actualizar Marcador en Vivo</h2>
+          <form
+            #scoreFormEl
+            [formRoot]="scoreForm"
+            aria-labelledby="live-score-heading"
+            novalidate
+          >
+            <div class="score-inputs">
+              <div class="field">
+                <label for="live-home-score">
+                  {{ getTeamName(match.homeTeamId) }} <span aria-hidden="true">*</span>
+                </label>
+                <span id="live-home-hint" class="hint">Entero ≥ 0</span>
+                @let lhInvalid =
+                  scoreForm.homeScore().invalid() &&
+                  scoreForm.homeScore().touched();
+                <input
+                  id="live-home-score"
+                  type="text"
+                  inputmode="numeric"
+                  [formField]="scoreForm.homeScore"
+                  [attr.aria-invalid]="lhInvalid ? 'true' : 'false'"
+                  [attr.aria-describedby]="
+                    lhInvalid
+                      ? 'live-home-hint live-home-error'
+                      : 'live-home-hint'
+                  "
+                />
+                @if (lhInvalid) {
+                  <span id="live-home-error" class="error-hint">
+                    <span role="img" aria-label="Error">❌</span>
+                    {{ scoreForm.homeScore().errors()[0]?.message ?? 'Marcador inválido.' }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="live-away-score">
+                  {{ getTeamName(match.awayTeamId) }} <span aria-hidden="true">*</span>
+                </label>
+                <span id="live-away-hint" class="hint">Entero ≥ 0</span>
+                @let laInvalid =
+                  scoreForm.awayScore().invalid() &&
+                  scoreForm.awayScore().touched();
+                <input
+                  id="live-away-score"
+                  type="text"
+                  inputmode="numeric"
+                  [formField]="scoreForm.awayScore"
+                  [attr.aria-invalid]="laInvalid ? 'true' : 'false'"
+                  [attr.aria-describedby]="
+                    laInvalid
+                      ? 'live-away-hint live-away-error'
+                      : 'live-away-hint'
+                  "
+                />
+                @if (laInvalid) {
+                  <span id="live-away-error" class="error-hint">
+                    <span role="img" aria-label="Error">❌</span>
+                    {{ scoreForm.awayScore().errors()[0]?.message ?? 'Marcador inválido.' }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <button type="submit" [disabled]="scoreForm().submitting()">
+              {{
+                scoreForm().submitting()
+                  ? 'Actualizando...'
+                  : 'Actualizar marcador'
+              }}
+            </button>
+          </form>
+        </section>
+      }
+
+      @if (canFinish()) {
+        <section class="action-card" aria-labelledby="finish-match-heading">
+          <h2 id="finish-match-heading">Finalizar Partido</h2>
+          <form
+            #finishFormEl
+            [formRoot]="finishForm"
+            aria-labelledby="finish-match-heading"
+            novalidate
+          >
+            <p class="hint">
+              @if (match.score === null) {
+                Como el partido aún no tiene marcador, indica ambos goles finales.
+              } @else {
+                Opcional: confirma el marcador final o deja ambos vacíos para
+                mantener el marcador actual.
+              }
+            </p>
+            <div class="score-inputs">
+              <div class="field">
+                <label for="finish-home-score">Goles local</label>
+                <span id="finish-home-hint" class="hint">Entero ≥ 0</span>
+                @let fhInvalid =
+                  finishForm.homeScore().invalid() &&
+                  finishForm.homeScore().touched();
+                <input
+                  id="finish-home-score"
+                  type="text"
+                  inputmode="numeric"
+                  [formField]="finishForm.homeScore"
+                  [attr.aria-invalid]="fhInvalid ? 'true' : 'false'"
+                  [attr.aria-describedby]="
+                    fhInvalid
+                      ? 'finish-home-hint finish-home-error'
+                      : 'finish-home-hint'
+                  "
+                />
+                @if (fhInvalid) {
+                  <span id="finish-home-error" class="error-hint">
+                    <span role="img" aria-label="Error">❌</span>
+                    {{ finishForm.homeScore().errors()[0]?.message ?? 'Marcador inválido.' }}
+                  </span>
+                }
+              </div>
+
+              <div class="field">
+                <label for="finish-away-score">Goles visitante</label>
+                <span id="finish-away-hint" class="hint">Entero ≥ 0</span>
+                @let faInvalid =
+                  finishForm.awayScore().invalid() &&
+                  finishForm.awayScore().touched();
+                <input
+                  id="finish-away-score"
+                  type="text"
+                  inputmode="numeric"
+                  [formField]="finishForm.awayScore"
+                  [attr.aria-invalid]="faInvalid ? 'true' : 'false'"
+                  [attr.aria-describedby]="
+                    faInvalid
+                      ? 'finish-away-hint finish-away-error'
+                      : 'finish-away-hint'
+                  "
+                />
+                @if (faInvalid) {
+                  <span id="finish-away-error" class="error-hint">
+                    <span role="img" aria-label="Error">❌</span>
+                    {{ finishForm.awayScore().errors()[0]?.message ?? 'Marcador inválido.' }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-finish"
+              [disabled]="finishForm().submitting()"
+            >
+              {{
+                finishForm().submitting()
+                  ? 'Finalizando...'
+                  : '🏁 Finalizar partido'
+              }}
+            </button>
+          </form>
+        </section>
+      }
+    </div>
+  }
+</div>

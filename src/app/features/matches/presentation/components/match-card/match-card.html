@@ -1,0 +1,32 @@
+<article class="match-card" [class]="match().status">
+  <div class="card-top">
+    @if (match().matchday !== null) {
+      <span class="matchday-tag">Jornada {{ match().matchday }}</span>
+    } @else {
+      <span class="matchday-tag">Partido</span>
+    }
+
+    <span class="status-badge" [class]="match().status">
+      {{ getStatusText() }}
+    </span>
+  </div>
+
+  <div class="scoreboard">
+    <span class="team home">{{ getTeamName(match().homeTeamId) }}</span>
+    @if (match().score; as score) {
+      <span class="score-pill">{{ score.home }} - {{ score.away }}</span>
+    } @else {
+      <span class="vs-pill">vs</span>
+    }
+    <span class="team away">{{ getTeamName(match().awayTeamId) }}</span>
+  </div>
+
+  <p class="kickoff">🕒 {{ match().kickoffAt | date: 'medium' }}</p>
+
+  <footer class="card-footer">
+    <small>v{{ match().version }} · {{ match().id.slice(0, 8) }}...</small>
+    <a [routerLink]="['/matches', match().id]" class="detail-link">
+      Gestionar partido
+    </a>
+  </footer>
+</article>

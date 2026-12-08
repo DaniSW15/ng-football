@@ -1,0 +1,150 @@
+<section class="form-card" aria-labelledby="schedule-match-heading">
+  <h2 id="schedule-match-heading">
+    Programar Partido
+    @if (seasonName(); as sName) {
+      <span class="context-name">— Temporada {{ sName }}</span>
+    }
+  </h2>
+
+  <form
+    #formEl
+    [formRoot]="matchForm"
+    aria-labelledby="schedule-match-heading"
+    novalidate
+  >
+    <div class="two-col">
+      <div class="field">
+        <label for="match-home-team">
+          Equipo local <span aria-hidden="true">*</span>
+        </label>
+        <span id="match-home-hint" class="hint">Club anfitrión</span>
+        @let homeInvalid =
+          matchForm.homeTeamId().invalid() && matchForm.homeTeamId().touched();
+        <select
+          id="match-home-team"
+          [formField]="matchForm.homeTeamId"
+          [attr.aria-invalid]="homeInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            homeInvalid
+              ? 'match-home-hint match-home-error'
+              : 'match-home-hint'
+          "
+        >
+          <option value="">— Selecciona equipo local —</option>
+          @for (team of teams(); track team.id) {
+            <option [value]="team.id">{{ team.name }}</option>
+          }
+        </select>
+        @if (homeInvalid) {
+          <span id="match-home-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ matchForm.homeTeamId().errors()[0]?.message ?? 'Selecciona el equipo local.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="match-away-team">
+          Equipo visitante <span aria-hidden="true">*</span>
+        </label>
+        <span id="match-away-hint" class="hint">
+          Debe ser diferente al equipo local
+        </span>
+        @let awayInvalid =
+          matchForm.awayTeamId().invalid() && matchForm.awayTeamId().touched();
+        <select
+          id="match-away-team"
+          [formField]="matchForm.awayTeamId"
+          [attr.aria-invalid]="awayInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            awayInvalid
+              ? 'match-away-hint match-away-error'
+              : 'match-away-hint'
+          "
+        >
+          <option value="">— Selecciona equipo visitante —</option>
+          @for (team of teams(); track team.id) {
+            <option
+              [value]="team.id"
+              [disabled]="team.id === matchModel().homeTeamId"
+            >
+              {{ team.name }}
+            </option>
+          }
+        </select>
+        @if (awayInvalid) {
+          <span id="match-away-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ matchForm.awayTeamId().errors()[0]?.message ?? 'Selecciona el equipo visitante.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label for="match-kickoff">
+          Fecha y hora de inicio <span aria-hidden="true">*</span>
+        </label>
+        <span id="match-kickoff-hint" class="hint">
+          Se enviará en formato UTC ISO 8601
+        </span>
+        @let kickoffInvalid =
+          matchForm.kickoffAt().invalid() && matchForm.kickoffAt().touched();
+        <input
+          id="match-kickoff"
+          type="datetime-local"
+          [formField]="matchForm.kickoffAt"
+          [attr.aria-invalid]="kickoffInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            kickoffInvalid
+              ? 'match-kickoff-hint match-kickoff-error'
+              : 'match-kickoff-hint'
+          "
+        />
+        @if (kickoffInvalid) {
+          <span id="match-kickoff-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ matchForm.kickoffAt().errors()[0]?.message ?? 'Fecha u hora inválida.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="match-matchday">Jornada (opcional)</label>
+        <span id="match-matchday-hint" class="hint">
+          Entero mayor que 0 (ej. 14)
+        </span>
+        @let matchdayInvalid =
+          matchForm.matchday().invalid() && matchForm.matchday().touched();
+        <input
+          id="match-matchday"
+          type="text"
+          inputmode="numeric"
+          [formField]="matchForm.matchday"
+          placeholder="Ej: 14"
+          [attr.aria-invalid]="matchdayInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            matchdayInvalid
+              ? 'match-matchday-hint match-matchday-error'
+              : 'match-matchday-hint'
+          "
+        />
+        @if (matchdayInvalid) {
+          <span id="match-matchday-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ matchForm.matchday().errors()[0]?.message ?? 'Jornada inválida.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="matchForm().submitting()">
+      @if (matchForm().submitting()) {
+        Programando partido...
+      } @else {
+        Programar partido
+      }
+    </button>
+  </form>
+</section>
