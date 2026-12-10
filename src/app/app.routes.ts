@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '@core';
+import { permissionGuard } from '@core';
 
 export const routes: Routes = [
   {
@@ -33,7 +33,7 @@ export const routes: Routes = [
   },
   {
     path: 'agents',
-    canActivate: [authGuard],
+    canActivate: [permissionGuard('agents:read')],
     loadChildren: () => import('@agents/agents.routes').then((m) => m.AGENTS_ROUTES),
   },
   {

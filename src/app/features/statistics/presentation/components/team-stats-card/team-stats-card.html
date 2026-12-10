@@ -1,8 +1,6 @@
 <section class="stats-card" aria-labelledby="team-stats-heading">
   <header class="card-header">
-    <h2 id="team-stats-heading">
-      Estadísticas de Equipo{{ teamName() ? ': ' + teamName() : '' }}
-    </h2>
+    <h2 id="team-stats-heading">Estadísticas de Equipo{{ teamName() ? ': ' + teamName() : '' }}</h2>
     <p class="subtitle">Rendimiento acumulado en la temporada seleccionada</p>
   </header>
 
@@ -39,11 +37,7 @@
       <div class="metric">
         <dt>Diferencia de goles</dt>
         <dd>
-          {{
-            data.goalDifference > 0
-              ? '+' + data.goalDifference
-              : data.goalDifference
-          }}
+          {{ data.goalDifference > 0 ? '+' + data.goalDifference : data.goalDifference }}
         </dd>
       </div>
       <div class="metric">
@@ -60,8 +54,6 @@
       </div>
     </dl>
   } @else {
-    <p class="empty-hint">
-      Selecciona una temporada y un equipo para consultar sus métricas.
-    </p>
+    <p class="empty-hint">Selecciona una temporada y un equipo para consultar sus métricas.</p>
   }
 </section>

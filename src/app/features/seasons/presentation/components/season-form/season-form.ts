@@ -1,9 +1,6 @@
 import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
-import {
-  CreateSeasonFormModel,
-  CreateSeasonPayload,
-} from '@seasons/domain/season-model';
+import { CreateSeasonFormModel, CreateSeasonPayload } from '@seasons/domain/season-model';
 import { createSeasonSchema } from '@seasons/presentation/schemas/season.schema';
 
 @Component({
@@ -20,8 +17,7 @@ export class SeasonForm {
       (payload: CreateSeasonPayload) => Promise<{ kind: string; message: string } | void>
     >();
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('formEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly seasonModel = signal<CreateSeasonFormModel>({
     name: '',
@@ -52,9 +48,8 @@ export class SeasonForm {
       },
       onInvalid: () => {
         queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
+          const firstInvalid =
+            this.formElement()?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
           firstInvalid?.focus();
         });
       },

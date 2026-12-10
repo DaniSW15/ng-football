@@ -13,8 +13,5 @@ export abstract class PlayerRepository {
   abstract getAll(filters?: ListPlayersFilters): Observable<Player[]>;
   abstract getById(id: string): Observable<Player>;
   abstract create(payload: CreatePlayerPayload): Observable<Player>;
-  abstract update(
-    id: string,
-    payload: UpdatePlayerPayload
-  ): Observable<Player>;
+  abstract update(id: string, payload: UpdatePlayerPayload): Observable<Player>;
 }

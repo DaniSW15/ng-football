@@ -6,6 +6,7 @@ import {
   SchemaPath,
   validate,
 } from '@angular/forms/signals';
+import { applyIntegerRangeRule } from '@shared';
 import {
   CreatePlayerPayload,
   Player,
@@ -15,7 +16,6 @@ import {
 import { validateBirthDateRange } from '@players/domain/player-date.utils';
 
 const ISO_COUNTRY_PATTERN = /^[A-Za-z]{2}$/;
-const INTEGER_PATTERN = /^\d+$/;
 
 function applyRequiredNameRules(path: SchemaPath<string>, label: string): void {
   required(path, { message: `El ${label} es obligatorio` });
@@ -89,31 +89,15 @@ export const playerSchema = schema<PlayerFormModel>((player) => {
     return undefined;
   });
 
-  validate(player.heightCm, ({ value }) => {
-    const val = value().trim();
-    if (!val) {
-      return undefined;
-    }
-    if (!INTEGER_PATTERN.test(val)) {
-      return {
-        kind: 'integer',
-        message: 'Ingresa la estatura en centímetros como número entero',
-      };
-    }
-    const cm = Number(val);
-    if (cm < 120 || cm > 230) {
-      return {
-        kind: 'range',
-        message: 'La estatura debe estar entre 120 y 230 cm',
-      };
-    }
-    return undefined;
+  applyIntegerRangeRule(player.heightCm, {
+    min: 120,
+    max: 230,
+    integerMessage: 'Ingresa la estatura en centímetros como número entero',
+    rangeMessage: 'La estatura debe estar entre 120 y 230 cm',
   });
 });
 
-export function toCreatePlayerPayload(
-  model: PlayerFormModel
-): CreatePlayerPayload {
+export function toCreatePlayerPayload(model: PlayerFormModel): CreatePlayerPayload {
   const known = model.knownName.trim();
   const birth = model.birthDate.trim();
   const country = model.nationalityCode.trim().toUpperCase();
@@ -133,7 +117,7 @@ export function toCreatePlayerPayload(
 
 export function toUpdatePlayerPayload(
   model: PlayerFormModel,
-  original: Player
+  original: Player,
 ): UpdatePlayerPayload {
   const firstName = model.firstName.trim();
   const lastName = model.lastName.trim();
@@ -150,20 +134,12 @@ export function toUpdatePlayerPayload(
     ...(model.primaryPosition !== original.primaryPosition
       ? { primaryPosition: model.primaryPosition }
       : {}),
-    ...(known.length > 0 && known !== original.knownName
-      ? { knownName: known }
-      : {}),
-    ...(birth.length > 0 && birth !== original.birthDate
-      ? { birthDate: birth }
-      : {}),
+    ...(known.length > 0 && known !== original.knownName ? { knownName: known } : {}),
+    ...(birth.length > 0 && birth !== original.birthDate ? { birthDate: birth } : {}),
     ...(country.length > 0 && country !== original.nationalityCode
       ? { nationalityCode: country }
       : {}),
-    ...(foot !== null && foot !== original.preferredFoot
-      ? { preferredFoot: foot }
-      : {}),
-    ...(height !== null && height !== original.heightCm
-      ? { heightCm: height }
-      : {}),
+    ...(foot !== null && foot !== original.preferredFoot ? { preferredFoot: foot } : {}),
+    ...(height !== null && height !== original.heightCm ? { heightCm: height } : {}),
   };
 }

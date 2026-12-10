@@ -1,10 +1,5 @@
 export type MatchStatus =
-  | 'scheduled'
-  | 'live'
-  | 'finished'
-  | 'postponed'
-  | 'cancelled'
-  | 'suspended';
+  'scheduled' | 'live' | 'finished' | 'postponed' | 'cancelled' | 'suspended';
 
 export const MATCH_STATUSES: readonly MatchStatus[] = [
   'scheduled',

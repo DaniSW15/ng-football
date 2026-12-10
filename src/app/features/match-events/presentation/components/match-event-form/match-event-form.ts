@@ -1,11 +1,6 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { focusFirstInvalidControl } from '@shared';
 import { Player } from '@players/domain/player-model';
 import { getPlayerDisplayName } from '@players/domain/player-labels.utils';
 import {
@@ -13,10 +8,7 @@ import {
   RecordMatchEventFormModel,
   RecordMatchEventPayload,
 } from '@match-events/domain/match-event-model';
-import {
-  getEventTypeIcon,
-  getEventTypeLabel,
-} from '@match-events/domain/match-event-labels.utils';
+import { getEventTypeIcon, getEventTypeLabel } from '@match-events/domain/match-event-labels.utils';
 import {
   parseEventDetailJson,
   recordMatchEventSchema,
@@ -39,9 +31,7 @@ export class MatchEventForm {
   readonly players = input<Player[]>([]);
   readonly submitRecord =
     input.required<
-      (
-        payload: RecordMatchEventPayload
-      ) => Promise<{ kind: string; message: string } | void>
+      (payload: RecordMatchEventPayload) => Promise<{ kind: string; message: string } | void>
     >();
 
   readonly eventTypes = EVENT_TYPES;
@@ -49,8 +39,7 @@ export class MatchEventForm {
   protected readonly getEventIcon = getEventTypeIcon;
   protected readonly getPlayerLabel = getPlayerDisplayName;
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('eventFormEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('eventFormEl');
 
   readonly eventModel = signal<RecordMatchEventFormModel>({
     eventType: 'goal',
@@ -92,14 +81,7 @@ export class MatchEventForm {
         }
         return error;
       },
-      onInvalid: () => {
-        queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
-          firstInvalid?.focus();
-        });
-      },
+      onInvalid: () => focusFirstInvalidControl(this.formElement()),
     },
   });
 }

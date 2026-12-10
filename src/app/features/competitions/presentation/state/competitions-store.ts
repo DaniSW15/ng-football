@@ -51,8 +51,7 @@ export class CompetitionsStore {
     // Si es internacional, countryCode se normaliza a null
     const normalizedPayload: CreateCompetitionPayload = {
       ...payload,
-      countryCode:
-        payload.scope === 'international' ? null : payload.countryCode,
+      countryCode: payload.scope === 'international' ? null : payload.countryCode,
     };
 
     this.createCompetitionUC.execute(normalizedPayload).subscribe({
@@ -68,9 +67,7 @@ export class CompetitionsStore {
   renameCompetition(id: string, payload: RenameCompetitionPayload): void {
     this.renameCompetitionUC.execute(id, payload).subscribe({
       next: (updated) => {
-        this.competitions.update((current) =>
-          current.map((c) => (c.id === id ? updated : c))
-        );
+        this.competitions.update((current) => current.map((c) => (c.id === id ? updated : c)));
       },
       error: (err) => {
         this.error.set(err.message);

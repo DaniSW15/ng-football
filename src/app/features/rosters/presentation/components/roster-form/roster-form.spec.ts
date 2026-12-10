@@ -25,14 +25,8 @@ describe('RosterForm', () => {
         createdAt: '2026-11-25T01:00:00Z',
       },
     ]);
-    fixture.componentRef.setInput(
-      'teamId',
-      '11111111-1111-1111-1111-111111111111'
-    );
-    fixture.componentRef.setInput(
-      'seasonId',
-      'a7d846ec-314c-480f-9101-9b270efc89b1'
-    );
+    fixture.componentRef.setInput('teamId', '11111111-1111-1111-1111-111111111111');
+    fixture.componentRef.setInput('seasonId', 'a7d846ec-314c-480f-9101-9b270efc89b1');
     fixture.componentRef.setInput('submitRoster', async () => undefined);
     component = fixture.componentInstance;
     fixture.detectChanges();

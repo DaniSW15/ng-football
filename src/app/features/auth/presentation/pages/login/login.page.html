@@ -1,8 +1,5 @@
 <div class="auth-container">
-  <app-page-header
-    title="🔐 Iniciar Sesión"
-    subtitle="Accede con tu cuenta de Football Manager"
-  />
+  <app-page-header title="🔐 Iniciar Sesión" subtitle="Accede con tu cuenta de Football Manager" />
 
   @if (store.successMessage(); as success) {
     <div class="success-box" role="status">✅ {{ success }}</div>
@@ -39,10 +36,7 @@
       }
     </label>
 
-    <button
-      type="submit"
-      [disabled]="loginForm().submitting() || loginForm().invalid()"
-    >
+    <button type="submit" [disabled]="loginForm().submitting() || loginForm().invalid()">
       @if (loginForm().submitting()) {
         Ingresando...
       } @else {

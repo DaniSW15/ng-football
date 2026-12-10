@@ -1,6 +1,7 @@
 import { DatePipe, JsonPipe } from '@angular/common';
 import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { focusFirstInvalidControl, ReadonlyNotice } from '@shared';
 import {
   AGENT_CODES,
   AgentCode,
@@ -23,7 +24,7 @@ import { TurnMetricsSummary } from '@agents/presentation/state/agents-store';
 @Component({
   selector: 'app-agent-chat-panel',
   standalone: true,
-  imports: [DatePipe, JsonPipe, FormField, FormRoot],
+  imports: [DatePipe, JsonPipe, FormField, FormRoot, ReadonlyNotice],
   templateUrl: './agent-chat-panel.html',
   styleUrl: './agent-chat-panel.scss',
 })
@@ -33,6 +34,7 @@ export class AgentChatPanel {
   readonly selectedSessionId = input<string | null>(null);
   readonly selectedProfile = input<AgentProfile | null>(null);
   readonly messages = input.required<AgentMessage[]>();
+  readonly canExecute = input(true);
   readonly loadingMessages = input(false);
   readonly mutating = input(false);
   readonly isStreaming = input(false);
@@ -89,7 +91,7 @@ export class AgentChatPanel {
         }
         return error;
       },
-      onInvalid: () => this.focusFirstInvalid(this.sessionFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.sessionFormEl()),
     },
   });
 
@@ -110,19 +112,12 @@ export class AgentChatPanel {
         }
         return error;
       },
-      onInvalid: () => this.focusFirstInvalid(this.turnFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.turnFormEl()),
     },
   });
 
   onToggleStreaming(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.useStreaming.set(checked);
-  }
-
-  private focusFirstInvalid(el?: ElementRef<HTMLFormElement>): void {
-    queueMicrotask(() => {
-      const firstInvalid = el?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
-      firstInvalid?.focus();
-    });
   }
 }

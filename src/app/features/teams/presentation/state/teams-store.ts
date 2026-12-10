@@ -1,10 +1,6 @@
 import { Service, inject, signal, computed } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import {
-  CreateTeamPayload,
-  RenameTeamPayload,
-  Team,
-} from '@teams/domain/team.model';
+import { CreateTeamPayload, RenameTeamPayload, Team } from '@teams/domain/team.model';
 import { GetTeamsUsecase } from '@teams/application/get-teams-usecase';
 import { CreateTeamUsecase } from '@teams/application/create-team-usecase';
 import { RenameTeamUsecase } from '@teams/application/rename-team-usecase';
@@ -56,9 +52,7 @@ export class TeamsStore {
     });
   }
 
-  async createTeam(
-    payload: CreateTeamPayload
-  ): Promise<{ kind: string; message: string } | void> {
+  async createTeam(payload: CreateTeamPayload): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
       const team = await firstValueFrom(this.createTeamUC.execute(payload));
@@ -66,8 +60,7 @@ export class TeamsStore {
       this.successMessage.set(`Equipo "${team.name}" creado correctamente.`);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo crear el equipo.';
+      const message = err instanceof Error ? err.message : 'No se pudo crear el equipo.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }
@@ -75,21 +68,16 @@ export class TeamsStore {
 
   async renameTeam(
     id: string,
-    payload: RenameTeamPayload
+    payload: RenameTeamPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
-      const updated = await firstValueFrom(
-        this.renameTeamUC.execute(id, payload)
-      );
-      this.teams.update((current) =>
-        current.map((item) => (item.id === id ? updated : item))
-      );
+      const updated = await firstValueFrom(this.renameTeamUC.execute(id, payload));
+      this.teams.update((current) => current.map((item) => (item.id === id ? updated : item)));
       this.successMessage.set(`Equipo renombrado a "${updated.name}".`);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo renombrar el equipo.';
+      const message = err instanceof Error ? err.message : 'No se pudo renombrar el equipo.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }

@@ -30,9 +30,7 @@ describe('RostersStore', () => {
   beforeEach(() => {
     getRosterSpy = vi.fn(() => of([mockRoster]));
     createRosterSpy = vi.fn(() => of(mockRoster));
-    updateRosterSpy = vi.fn(() =>
-      of({ ...mockRoster, endDate: '2026-06-30' })
-    );
+    updateRosterSpy = vi.fn(() => of({ ...mockRoster, endDate: '2026-06-30' }));
 
     TestBed.configureTestingModule({
       providers: [
@@ -123,10 +121,7 @@ describe('RostersStore', () => {
 
     expect(store.selectedTeamId()).toBe(mockRoster.teamId);
     expect(store.selectedSeasonId()).toBe(mockRoster.seasonId);
-    expect(getRosterSpy).toHaveBeenCalledWith(
-      mockRoster.teamId,
-      mockRoster.seasonId
-    );
+    expect(getRosterSpy).toHaveBeenCalledWith(mockRoster.teamId, mockRoster.seasonId);
     expect(store.memberships()).toEqual([mockRoster]);
   });
 
@@ -163,7 +158,7 @@ describe('RostersStore', () => {
 
   it('should expose rxResource error safely without throwing when reading memberships', () => {
     getRosterSpy.mockReturnValueOnce(
-      throwError(() => new Error('No se pudo cargar la plantilla.'))
+      throwError(() => new Error('No se pudo cargar la plantilla.')),
     );
 
     store.loadReferenceData();
@@ -192,7 +187,7 @@ describe('RostersStore', () => {
 
   it('should return serverError when createMembership fails with 409', async () => {
     createRosterSpy.mockReturnValueOnce(
-      throwError(() => new Error('Inscripción activa duplicada.'))
+      throwError(() => new Error('Inscripción activa duplicada.')),
     );
 
     const result = await store.createMembership({

@@ -2,11 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { RosterRepository } from '@rosters/domain/roster-repository';
-import {
-  CreateRosterPayload,
-  Roster,
-  UpdateRosterPayload,
-} from '@rosters/domain/roster-model';
+import { CreateRosterPayload, Roster, UpdateRosterPayload } from '@rosters/domain/roster-model';
 import { RosterResponseDto } from './dtos/roster-api-dto';
 import { RosterApiMapper } from './roster-api-mapper';
 
@@ -20,9 +16,7 @@ export class RosterHttpAdapter extends RosterRepository {
 
   override create(payload: CreateRosterPayload): Observable<Roster> {
     const dto = RosterApiMapper.toCreateDto(payload);
-    return this.http
-      .post<RosterResponseDto>('/rosters', dto)
-      .pipe(map(RosterApiMapper.toDomain));
+    return this.http.post<RosterResponseDto>('/rosters', dto).pipe(map(RosterApiMapper.toDomain));
   }
 
   override getByTeamId(teamId: string, seasonId: string): Observable<Roster[]> {
@@ -32,10 +26,7 @@ export class RosterHttpAdapter extends RosterRepository {
       .pipe(map((dtos) => dtos.map(RosterApiMapper.toDomain)));
   }
 
-  override update(
-    membershipId: string,
-    payload: UpdateRosterPayload
-  ): Observable<Roster> {
+  override update(membershipId: string, payload: UpdateRosterPayload): Observable<Roster> {
     const dto = RosterApiMapper.toUpdateDto(payload);
     return this.http
       .patch<RosterResponseDto>(`/rosters/${membershipId}/close`, dto)

@@ -37,10 +37,7 @@ export class CompetitionHttpAdapter extends CompetitionRepository {
       .pipe(map(CompetitionApiMapper.toDomain));
   }
 
-  override rename(
-    id: string,
-    payload: RenameCompetitionPayload
-  ): Observable<Competition> {
+  override rename(id: string, payload: RenameCompetitionPayload): Observable<Competition> {
     const dto = CompetitionApiMapper.toRenameDto(payload);
     return this.http
       .patch<CompetitionResponseDto>(`/competitions/${id}`, dto)

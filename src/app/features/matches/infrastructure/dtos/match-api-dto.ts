@@ -1,10 +1,5 @@
 export type MatchStatusDto =
-  | 'scheduled'
-  | 'live'
-  | 'finished'
-  | 'postponed'
-  | 'cancelled'
-  | 'suspended';
+  'scheduled' | 'live' | 'finished' | 'postponed' | 'cancelled' | 'suspended';
 
 export interface ScoreResponseDto {
   home: number;

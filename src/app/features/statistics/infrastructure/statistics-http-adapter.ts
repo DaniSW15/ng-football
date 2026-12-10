@@ -3,10 +3,7 @@ import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { StandingRow, TeamSeasonStats } from '@statistics/domain/statistics-model';
 import { StatisticsRepository } from '@statistics/domain/statistics-repository';
-import {
-  StandingRowResponseDto,
-  TeamSeasonStatsResponseDto,
-} from './dtos/statistics-api-dto';
+import { StandingRowResponseDto, TeamSeasonStatsResponseDto } from './dtos/statistics-api-dto';
 import { StatisticsApiMapper } from './statistics-api-mapper';
 
 /**
@@ -22,10 +19,7 @@ export class StatisticsHttpAdapter extends StatisticsRepository {
       .pipe(map((dtos) => dtos.map(StatisticsApiMapper.toStandingRowDomain)));
   }
 
-  override getTeamSeasonStats(
-    teamId: string,
-    seasonId: string
-  ): Observable<TeamSeasonStats> {
+  override getTeamSeasonStats(teamId: string, seasonId: string): Observable<TeamSeasonStats> {
     const params = new HttpParams().set('season_id', seasonId);
     return this.http
       .get<TeamSeasonStatsResponseDto>(`/teams/${teamId}/statistics`, { params })

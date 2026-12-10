@@ -5,61 +5,65 @@
     Supervisor selecciona automáticamente los agentes óptimos.
   </p>
 
-  <form
-    #orchestrateFormEl
-    [formRoot]="orchestrateForm"
-    aria-labelledby="orchestrator-heading"
-    novalidate
-  >
-    <fieldset class="targets-fieldset">
-      <legend>Agentes destino (opcional)</legend>
-      <div class="targets-grid">
-        @for (code of agentCodes; track code) {
-          <label class="target-chip">
-            <input
-              type="checkbox"
-              [checked]="selectedTargets().includes(code)"
-              (change)="toggleTargetAgent(code)"
-            />
-            <span>{{ getCodeIcon(code) }} {{ getCodeLabel(code) }}</span>
-          </label>
+  @if (canExecute()) {
+    <form
+      #orchestrateFormEl
+      [formRoot]="orchestrateForm"
+      aria-labelledby="orchestrator-heading"
+      novalidate
+    >
+      <fieldset class="targets-fieldset">
+        <legend>Agentes destino (opcional)</legend>
+        <div class="targets-grid">
+          @for (code of agentCodes; track code) {
+            <label class="target-chip">
+              <input
+                type="checkbox"
+                [checked]="selectedTargets().includes(code)"
+                (change)="toggleTargetAgent(code)"
+              />
+              <span>{{ getCodeIcon(code) }} {{ getCodeLabel(code) }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="orchestrate-query-input">
+          Consulta compleja <span aria-hidden="true">*</span>
+        </label>
+        <span id="orchestrate-query-hint" class="hint">
+          Ejemplo: Evalúa el rendimiento de Vinicius Jr y la tabla de LaLiga
+        </span>
+        @let qInvalid = orchestrateForm.query().invalid() && orchestrateForm.query().touched();
+        <textarea
+          id="orchestrate-query-input"
+          rows="3"
+          [formField]="orchestrateForm.query"
+          [attr.aria-invalid]="qInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            qInvalid ? 'orchestrate-query-hint orchestrate-query-error' : 'orchestrate-query-hint'
+          "
+        ></textarea>
+        @if (qInvalid) {
+          <span id="orchestrate-query-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ orchestrateForm.query().errors()[0]?.message ?? 'Consulta inválida.' }}
+          </span>
         }
       </div>
-    </fieldset>
 
-    <div class="field">
-      <label for="orchestrate-query-input">
-        Consulta compleja <span aria-hidden="true">*</span>
-      </label>
-      <span id="orchestrate-query-hint" class="hint">
-        Ejemplo: Evalúa el rendimiento de Vinicius Jr y la tabla de LaLiga
-      </span>
-      @let qInvalid = orchestrateForm.query().invalid() && orchestrateForm.query().touched();
-      <textarea
-        id="orchestrate-query-input"
-        rows="3"
-        [formField]="orchestrateForm.query"
-        [attr.aria-invalid]="qInvalid ? 'true' : 'false'"
-        [attr.aria-describedby]="
-          qInvalid ? 'orchestrate-query-hint orchestrate-query-error' : 'orchestrate-query-hint'
-        "
-      ></textarea>
-      @if (qInvalid) {
-        <span id="orchestrate-query-error" class="error-hint">
-          <span role="img" aria-label="Error">❌</span>
-          {{ orchestrateForm.query().errors()[0]?.message ?? 'Consulta inválida.' }}
-        </span>
-      }
-    </div>
-
-    <button
-      type="submit"
-      class="btn-primary"
-      [disabled]="orchestrating() || orchestrateForm().submitting()"
-    >
-      {{ orchestrating() ? 'Orquestando agentes...' : '🚀 Ejecutar orquestación' }}
-    </button>
-  </form>
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="orchestrating() || orchestrateForm().submitting()"
+      >
+        {{ orchestrating() ? 'Orquestando agentes...' : '🚀 Ejecutar orquestación' }}
+      </button>
+    </form>
+  } @else {
+    <app-readonly-notice permission="agents:execute" />
+  }
 
   @if (result(); as res) {
     <section class="result-panel" aria-label="Resultado multi-agente">

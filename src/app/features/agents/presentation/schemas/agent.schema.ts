@@ -1,5 +1,11 @@
 import { required, schema, validate } from '@angular/forms/signals';
 import {
+  applyIntegerRangeRule,
+  applyPlainJsonObjectRule,
+  applyUuidRule,
+  parsePlainJsonObject,
+} from '@shared';
+import {
   AGENT_CODES,
   AgentTurnFormModel,
   CreateAgentSessionFormModel,
@@ -8,20 +14,15 @@ import {
   UnlockBudgetFormModel,
 } from '@agents/domain/agent-model';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-const INTEGER_PATTERN = /^\d+$/;
 
 export function parseContextMetadataJson(raw: string): Record<string, unknown> {
-  const trimmed = raw.trim();
-  if (!trimmed) {
-    return {};
-  }
-  const parsed: unknown = JSON.parse(trimmed);
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error('El contexto JSON debe ser un objeto (ej. {"competition": "LaLiga"})');
-  }
-  return parsed as Record<string, unknown>;
+  return (
+    parsePlainJsonObject(
+      raw,
+      'El contexto JSON debe ser un objeto (ej. {"competition": "LaLiga"})',
+    ) ?? {}
+  );
 }
 
 export const createAgentSessionSchema = schema<CreateAgentSessionFormModel>((session) => {
@@ -43,28 +44,16 @@ export const createAgentSessionSchema = schema<CreateAgentSessionFormModel>((ses
     return undefined;
   });
 
-  validate(session.contextMetadataJson, ({ value }) => {
-    const raw = value().trim();
-    if (!raw) {
-      return undefined;
-    }
-    try {
-      parseContextMetadataJson(raw);
-      return undefined;
-    } catch (err) {
-      return {
-        kind: 'invalidJson',
-        message: err instanceof Error ? err.message : 'JSON inválido para metadatos de contexto',
-      };
-    }
-  });
+  applyPlainJsonObjectRule(
+    session.contextMetadataJson,
+    'El contexto JSON debe ser un objeto (ej. {"competition": "LaLiga"})',
+  );
 });
 
 export const agentTurnSchema = schema<AgentTurnFormModel>((turn) => {
   required(turn.message, { message: 'Escribe un mensaje para el agente' });
   validate(turn.message, ({ value }) => {
-    const len = value().trim().length;
-    if (len > 10000) {
+    if (value().trim().length > 10000) {
       return {
         kind: 'maxLength',
         message: 'El mensaje no puede superar 10,000 caracteres',
@@ -91,13 +80,7 @@ export const orchestrateSchema = schema<OrchestrateFormModel>((req) => {
 
 export const setTokenBudgetSchema = schema<SetTokenBudgetFormModel>((budget) => {
   required(budget.userId, { message: 'El UUID del usuario es obligatorio' });
-  validate(budget.userId, ({ value }) => {
-    const raw = value().trim();
-    if (raw && !UUID_PATTERN.test(raw)) {
-      return { kind: 'invalidUuid', message: 'Introduce un UUID válido' };
-    }
-    return undefined;
-  });
+  applyUuidRule(budget.userId);
 
   validate(budget.period, ({ value }) => {
     const raw = value().trim();
@@ -113,28 +96,15 @@ export const setTokenBudgetSchema = schema<SetTokenBudgetFormModel>((budget) => 
   required(budget.maxBudgetTokens, {
     message: 'El presupuesto máximo es obligatorio',
   });
-  validate(budget.maxBudgetTokens, ({ value }) => {
-    const raw = value().trim();
-    if (!raw) {
-      return undefined;
-    }
-    if (!INTEGER_PATTERN.test(raw) || Number(raw) <= 0) {
-      return {
-        kind: 'positiveInt',
-        message: 'Debe ser un entero mayor que 0',
-      };
-    }
-    return undefined;
+  applyIntegerRangeRule(budget.maxBudgetTokens, {
+    min: 1,
+    kind: 'positiveInt',
+    integerMessage: 'Debe ser un entero mayor que 0',
+    rangeMessage: 'Debe ser un entero mayor que 0',
   });
 });
 
 export const unlockBudgetSchema = schema<UnlockBudgetFormModel>((unlock) => {
   required(unlock.userId, { message: 'El UUID del usuario es obligatorio' });
-  validate(unlock.userId, ({ value }) => {
-    const raw = value().trim();
-    if (raw && !UUID_PATTERN.test(raw)) {
-      return { kind: 'invalidUuid', message: 'Introduce un UUID válido' };
-    }
-    return undefined;
-  });
+  applyUuidRule(unlock.userId);
 });

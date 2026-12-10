@@ -77,14 +77,18 @@
     @let activeTeam = store.teamById().get(store.selectedTeamId()!);
     @let activeSeason = store.seasonById().get(store.selectedSeasonId()!);
 
-    <app-roster-form
-      [players]="store.players()"
-      [teamId]="store.selectedTeamId()!"
-      [seasonId]="store.selectedSeasonId()!"
-      [teamName]="activeTeam?.name ?? null"
-      [seasonName]="activeSeason?.name ?? null"
-      [submitRoster]="createMembershipHandler"
-    />
+    @if (canWritePlayers()) {
+      <app-roster-form
+        [players]="store.players()"
+        [teamId]="store.selectedTeamId()!"
+        [seasonId]="store.selectedSeasonId()!"
+        [teamName]="activeTeam?.name ?? null"
+        [seasonName]="activeSeason?.name ?? null"
+        [submitRoster]="createMembershipHandler"
+      />
+    } @else {
+      <app-readonly-notice permission="players:write" />
+    }
 
     @if (store.isLoading()) {
       <p>Cargando plantilla...</p>

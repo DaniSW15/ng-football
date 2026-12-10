@@ -1,16 +1,8 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { focusFirstInvalidControl } from '@shared';
 import { Team } from '@teams/domain/team.model';
-import {
-  ScheduleMatchFormModel,
-  ScheduleMatchPayload,
-} from '@matches/domain/match-model';
+import { ScheduleMatchFormModel, ScheduleMatchPayload } from '@matches/domain/match-model';
 import { toIsoUtcDatetime } from '@matches/domain/match-labels.utils';
 import { scheduleMatchSchema } from '@matches/presentation/schemas/match.schema';
 
@@ -30,8 +22,7 @@ export class MatchForm {
       (payload: ScheduleMatchPayload) => Promise<{ kind: string; message: string } | void>
     >();
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('formEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly matchModel = signal<ScheduleMatchFormModel>({
     homeTeamId: '',
@@ -65,14 +56,7 @@ export class MatchForm {
         }
         return error;
       },
-      onInvalid: () => {
-        queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
-          firstInvalid?.focus();
-        });
-      },
+      onInvalid: () => focusFirstInvalidControl(this.formElement()),
     },
   });
 }

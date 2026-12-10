@@ -1,104 +1,109 @@
 <div class="chat-workspace">
   <aside class="sidebar" aria-label="Sesiones y creación de agente">
-    <section class="panel-card" aria-labelledby="new-session-heading">
-      <h2 id="new-session-heading">Nueva Sesión con Agente</h2>
-      <p class="form-note">Los campos marcados con * son obligatorios.</p>
+    @if (canExecute()) {
+      <section class="panel-card" aria-labelledby="new-session-heading">
+        <h2 id="new-session-heading">Nueva Sesión con Agente</h2>
+        <p class="form-note">Los campos marcados con * son obligatorios.</p>
 
-      <form
-        #sessionFormEl
-        [formRoot]="sessionForm"
-        aria-labelledby="new-session-heading"
-        novalidate
-      >
-        <div class="field">
-          <label for="agent-code-select">
-            Agente especializado <span aria-hidden="true">*</span>
-          </label>
-          <span id="agent-code-hint" class="hint"> Selecciona el rol de análisis deportivo </span>
-          @let codeInvalid = sessionForm.agentCode().invalid() && sessionForm.agentCode().touched();
-          <select
-            id="agent-code-select"
-            [formField]="sessionForm.agentCode"
-            [attr.aria-invalid]="codeInvalid ? 'true' : 'false'"
-            [attr.aria-describedby]="
-              codeInvalid ? 'agent-code-hint agent-code-error' : 'agent-code-hint'
-            "
-          >
-            @if (profiles().length > 0) {
-              @for (profile of profiles(); track profile.id) {
-                <option [value]="profile.code" [disabled]="!profile.isActive">
-                  {{ getCodeIcon(profile.code) }} {{ profile.name }} ({{ profile.modelName }})
-                </option>
-              }
-            } @else {
-              @for (code of agentCodes; track code) {
-                <option [value]="code">{{ getCodeIcon(code) }} {{ getCodeLabel(code) }}</option>
-              }
-            }
-          </select>
-          @if (codeInvalid) {
-            <span id="agent-code-error" class="error-hint">
-              <span role="img" aria-label="Error">❌</span>
-              {{ sessionForm.agentCode().errors()[0]?.message ?? 'Agente inválido.' }}
-            </span>
-          }
-        </div>
-
-        <div class="field">
-          <label for="session-title-input">Título (opcional)</label>
-          <span id="session-title-hint" class="hint">Máx. 200 caracteres</span>
-          @let titleInvalid = sessionForm.title().invalid() && sessionForm.title().touched();
-          <input
-            id="session-title-input"
-            type="text"
-            [formField]="sessionForm.title"
-            [attr.aria-invalid]="titleInvalid ? 'true' : 'false'"
-            [attr.aria-describedby]="
-              titleInvalid ? 'session-title-hint session-title-error' : 'session-title-hint'
-            "
-          />
-          @if (titleInvalid) {
-            <span id="session-title-error" class="error-hint">
-              <span role="img" aria-label="Error">❌</span>
-              {{ sessionForm.title().errors()[0]?.message ?? 'Título inválido.' }}
-            </span>
-          }
-        </div>
-
-        <div class="field">
-          <label for="session-context-input">Contexto JSON (opcional)</label>
-          <span id="session-context-hint" class="hint">
-            Ej.: &#123;"competition": "LaLiga"&#125;
-          </span>
-          @let ctxInvalid =
-            sessionForm.contextMetadataJson().invalid() &&
-            sessionForm.contextMetadataJson().touched();
-          <textarea
-            id="session-context-input"
-            rows="2"
-            [formField]="sessionForm.contextMetadataJson"
-            [attr.aria-invalid]="ctxInvalid ? 'true' : 'false'"
-            [attr.aria-describedby]="
-              ctxInvalid ? 'session-context-hint session-context-error' : 'session-context-hint'
-            "
-          ></textarea>
-          @if (ctxInvalid) {
-            <span id="session-context-error" class="error-hint">
-              <span role="img" aria-label="Error">❌</span>
-              {{ sessionForm.contextMetadataJson().errors()[0]?.message ?? 'JSON inválido.' }}
-            </span>
-          }
-        </div>
-
-        <button
-          type="submit"
-          class="btn-primary"
-          [disabled]="sessionForm().submitting() || mutating()"
+        <form
+          #sessionFormEl
+          [formRoot]="sessionForm"
+          aria-labelledby="new-session-heading"
+          novalidate
         >
-          {{ sessionForm().submitting() ? 'Creando...' : '+ Crear sesión' }}
-        </button>
-      </form>
-    </section>
+          <div class="field">
+            <label for="agent-code-select">
+              Agente especializado <span aria-hidden="true">*</span>
+            </label>
+            <span id="agent-code-hint" class="hint"> Selecciona el rol de análisis deportivo </span>
+            @let codeInvalid =
+              sessionForm.agentCode().invalid() && sessionForm.agentCode().touched();
+            <select
+              id="agent-code-select"
+              [formField]="sessionForm.agentCode"
+              [attr.aria-invalid]="codeInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                codeInvalid ? 'agent-code-hint agent-code-error' : 'agent-code-hint'
+              "
+            >
+              @if (profiles().length > 0) {
+                @for (profile of profiles(); track profile.id) {
+                  <option [value]="profile.code" [disabled]="!profile.isActive">
+                    {{ getCodeIcon(profile.code) }} {{ profile.name }} ({{ profile.modelName }})
+                  </option>
+                }
+              } @else {
+                @for (code of agentCodes; track code) {
+                  <option [value]="code">{{ getCodeIcon(code) }} {{ getCodeLabel(code) }}</option>
+                }
+              }
+            </select>
+            @if (codeInvalid) {
+              <span id="agent-code-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ sessionForm.agentCode().errors()[0]?.message ?? 'Agente inválido.' }}
+              </span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="session-title-input">Título (opcional)</label>
+            <span id="session-title-hint" class="hint">Máx. 200 caracteres</span>
+            @let titleInvalid = sessionForm.title().invalid() && sessionForm.title().touched();
+            <input
+              id="session-title-input"
+              type="text"
+              [formField]="sessionForm.title"
+              [attr.aria-invalid]="titleInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                titleInvalid ? 'session-title-hint session-title-error' : 'session-title-hint'
+              "
+            />
+            @if (titleInvalid) {
+              <span id="session-title-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ sessionForm.title().errors()[0]?.message ?? 'Título inválido.' }}
+              </span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="session-context-input">Contexto JSON (opcional)</label>
+            <span id="session-context-hint" class="hint">
+              Ej.: &#123;"competition": "LaLiga"&#125;
+            </span>
+            @let ctxInvalid =
+              sessionForm.contextMetadataJson().invalid() &&
+              sessionForm.contextMetadataJson().touched();
+            <textarea
+              id="session-context-input"
+              rows="2"
+              [formField]="sessionForm.contextMetadataJson"
+              [attr.aria-invalid]="ctxInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                ctxInvalid ? 'session-context-hint session-context-error' : 'session-context-hint'
+              "
+            ></textarea>
+            @if (ctxInvalid) {
+              <span id="session-context-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ sessionForm.contextMetadataJson().errors()[0]?.message ?? 'JSON inválido.' }}
+              </span>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="sessionForm().submitting() || mutating()"
+          >
+            {{ sessionForm().submitting() ? 'Creando...' : '+ Crear sesión' }}
+          </button>
+        </form>
+      </section>
+    } @else {
+      <app-readonly-notice permission="agents:execute" />
+    }
 
     <section class="panel-card" aria-labelledby="sessions-list-heading">
       <h2 id="sessions-list-heading">Mis Sesiones ({{ sessions().length }})</h2>
@@ -260,62 +265,68 @@
         </div>
       }
 
-      <form
-        #turnFormEl
-        class="composer-form"
-        [formRoot]="turnForm"
-        aria-label="Enviar mensaje al agente"
-        novalidate
-      >
-        <div class="field">
-          <label for="agent-message-input"> Mensaje <span aria-hidden="true">*</span> </label>
-          <span id="agent-message-hint" class="hint"> De 1 a 10,000 caracteres </span>
-          @let msgInvalid = turnForm.message().invalid() && turnForm.message().touched();
-          <textarea
-            id="agent-message-input"
-            rows="3"
-            [formField]="turnForm.message"
-            [attr.aria-invalid]="msgInvalid ? 'true' : 'false'"
-            [attr.aria-describedby]="
-              msgInvalid ? 'agent-message-hint agent-message-error' : 'agent-message-hint'
-            "
-          ></textarea>
-          @if (msgInvalid) {
-            <span id="agent-message-error" class="error-hint">
-              <span role="img" aria-label="Error">❌</span>
-              {{ turnForm.message().errors()[0]?.message ?? 'Mensaje inválido.' }}
-            </span>
-          }
-        </div>
-
-        <div class="composer-actions">
-          <label class="stream-toggle">
-            <input
-              type="checkbox"
-              [checked]="useStreaming()"
-              (change)="onToggleStreaming($event)"
-            />
-            <span>Streaming SSE en tiempo real</span>
-          </label>
-
-          <div class="btn-group">
-            @if (isStreaming()) {
-              <button type="button" class="btn-stop" (click)="cancelStreamRequested.emit()">
-                ⏹️ Detener stream
-              </button>
+      @if (canExecute()) {
+        <form
+          #turnFormEl
+          class="composer-form"
+          [formRoot]="turnForm"
+          aria-label="Enviar mensaje al agente"
+          novalidate
+        >
+          <div class="field">
+            <label for="agent-message-input"> Mensaje <span aria-hidden="true">*</span> </label>
+            <span id="agent-message-hint" class="hint"> De 1 a 10,000 caracteres </span>
+            @let msgInvalid = turnForm.message().invalid() && turnForm.message().touched();
+            <textarea
+              id="agent-message-input"
+              rows="3"
+              [formField]="turnForm.message"
+              [attr.aria-invalid]="msgInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                msgInvalid ? 'agent-message-hint agent-message-error' : 'agent-message-hint'
+              "
+            ></textarea>
+            @if (msgInvalid) {
+              <span id="agent-message-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ turnForm.message().errors()[0]?.message ?? 'Mensaje inválido.' }}
+              </span>
             }
-            <button
-              type="submit"
-              class="btn-primary"
-              [disabled]="isStreaming() || mutating() || turnForm().submitting()"
-            >
-              {{
-                isStreaming() ? 'Respondiendo...' : mutating() ? 'Ejecutando...' : 'Enviar consulta'
-              }}
-            </button>
           </div>
-        </div>
-      </form>
+
+          <div class="composer-actions">
+            <label class="stream-toggle">
+              <input
+                type="checkbox"
+                [checked]="useStreaming()"
+                (change)="onToggleStreaming($event)"
+              />
+              <span>Streaming SSE en tiempo real</span>
+            </label>
+
+            <div class="btn-group">
+              @if (isStreaming()) {
+                <button type="button" class="btn-stop" (click)="cancelStreamRequested.emit()">
+                  ⏹️ Detener stream
+                </button>
+              }
+              <button
+                type="submit"
+                class="btn-primary"
+                [disabled]="isStreaming() || mutating() || turnForm().submitting()"
+              >
+                {{
+                  isStreaming()
+                    ? 'Respondiendo...'
+                    : mutating()
+                      ? 'Ejecutando...'
+                      : 'Enviar consulta'
+                }}
+              </button>
+            </div>
+          </div>
+        </form>
+      }
     }
   </section>
 </div>

@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatchEventHttpAdapter } from './match-event-http-adapter';
 
 describe('MatchEventHttpAdapter', () => {
@@ -26,11 +23,7 @@ describe('MatchEventHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MatchEventHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [MatchEventHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(MatchEventHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);

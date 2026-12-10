@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { StatisticsHttpAdapter } from './statistics-http-adapter';
 
 describe('StatisticsHttpAdapter', () => {
@@ -15,11 +12,7 @@ describe('StatisticsHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        StatisticsHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [StatisticsHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(StatisticsHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -73,14 +66,10 @@ describe('StatisticsHttpAdapter', () => {
 
   it('should fetch team season stats via GET /teams/{teamId}/statistics?season_id=...', () => {
     let result: unknown;
-    adapter
-      .getTeamSeasonStats(teamId, seasonId)
-      .subscribe((res) => (result = res));
+    adapter.getTeamSeasonStats(teamId, seasonId).subscribe((res) => (result = res));
 
     const req = httpTesting.expectOne(
-      (r) =>
-        r.url === `/teams/${teamId}/statistics` &&
-        r.params.get('season_id') === seasonId
+      (r) => r.url === `/teams/${teamId}/statistics` && r.params.get('season_id') === seasonId,
     );
     expect(req.request.method).toBe('GET');
 

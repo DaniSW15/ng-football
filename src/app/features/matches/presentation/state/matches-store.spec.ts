@@ -41,7 +41,7 @@ describe('MatchesStore', () => {
         status: 'live' as const,
         score: { home: 0, away: 0 },
         version: 2,
-      })
+      }),
     );
     updateScoreSpy = vi.fn(() =>
       of({
@@ -49,7 +49,7 @@ describe('MatchesStore', () => {
         status: 'live' as const,
         score: { home: 2, away: 1 },
         version: 3,
-      })
+      }),
     );
 
     TestBed.configureTestingModule({
@@ -191,7 +191,7 @@ describe('MatchesStore', () => {
 
   it('should return serverError when updateScore fails with 422', async () => {
     updateScoreSpy.mockReturnValueOnce(
-      throwError(() => new Error('El partido debe estar en live.'))
+      throwError(() => new Error('El partido debe estar en live.')),
     );
 
     const result = await store.updateScore(mockMatch.id, {

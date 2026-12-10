@@ -1,10 +1,4 @@
-import {
-  computed,
-  inject,
-  linkedSignal,
-  Service,
-  signal,
-} from '@angular/core';
+import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { Competition } from '@competitions/domain/competition-model';
@@ -15,11 +9,7 @@ import { Team } from '@teams/domain/team.model';
 import { GetTeamsUsecase } from '@teams/application/get-teams-usecase';
 import { Player } from '@players/domain/player-model';
 import { GetPlayers } from '@players/application/get-players';
-import {
-  CreateRosterPayload,
-  Roster,
-  UpdateRosterPayload,
-} from '@rosters/domain/roster-model';
+import { CreateRosterPayload, Roster, UpdateRosterPayload } from '@rosters/domain/roster-model';
 import { GetRoster } from '@rosters/application/get-roster';
 import { CreateRoster } from '@rosters/application/create-roster';
 import { UpdateRoster } from '@rosters/application/update-roster';
@@ -35,9 +25,7 @@ export class RostersStore {
   private readonly createRosterUC = inject(CreateRoster);
   private readonly updateRosterUC = inject(UpdateRoster);
   private readonly getCompetitionsUC = inject(GetCompetitionsUsecase);
-  private readonly getSeasonsByCompetitionUC = inject(
-    GetSeasonsByCompetitionUsecase
-  );
+  private readonly getSeasonsByCompetitionUC = inject(GetSeasonsByCompetitionUsecase);
   private readonly getTeamsUC = inject(GetTeamsUsecase);
   private readonly getPlayersUC = inject(GetPlayers);
 
@@ -60,7 +48,7 @@ export class RostersStore {
   });
 
   readonly seasons = computed(() =>
-    this.seasonsResource.hasValue() ? this.seasonsResource.value() : []
+    this.seasonsResource.hasValue() ? this.seasonsResource.value() : [],
   );
 
   // --- Dependent Writable Selection (se recalcula si cambian las temporadas) ---
@@ -85,40 +73,37 @@ export class RostersStore {
       const seasonId = this.selectedSeasonId();
       return teamId && seasonId ? { teamId, seasonId } : undefined;
     },
-    stream: ({ params }) =>
-      this.getRosterUC.execute(params.teamId, params.seasonId),
+    stream: ({ params }) => this.getRosterUC.execute(params.teamId, params.seasonId),
     defaultValue: [],
   });
 
   // --- Public Computed Signals ---
   readonly memberships = computed(() =>
-    this.rosterResource.hasValue() ? this.rosterResource.value() : []
+    this.rosterResource.hasValue() ? this.rosterResource.value() : [],
   );
   readonly membershipCount = computed(() => this.memberships().length);
   readonly isLoading = computed(
     () =>
       this.referenceLoading() ||
       this.seasonsResource.isLoading() ||
-      this.rosterResource.isLoading()
+      this.rosterResource.isLoading(),
   );
   readonly canQueryRoster = computed(() =>
-    Boolean(this.selectedTeamId() && this.selectedSeasonId())
+    Boolean(this.selectedTeamId() && this.selectedSeasonId()),
   );
   readonly error = computed(
     () =>
       this.actionError() ??
       this.seasonsResource.error()?.message ??
       this.rosterResource.error()?.message ??
-      null
+      null,
   );
   readonly playerById = computed(
-    () => new Map(this.players().map((player) => [player.id, player]))
+    () => new Map(this.players().map((player) => [player.id, player])),
   );
-  readonly teamById = computed(
-    () => new Map(this.teams().map((team) => [team.id, team]))
-  );
+  readonly teamById = computed(() => new Map(this.teams().map((team) => [team.id, team])));
   readonly seasonById = computed(
-    () => new Map(this.seasons().map((season) => [season.id, season]))
+    () => new Map(this.seasons().map((season) => [season.id, season])),
   );
 
   clearFeedback(): void {
@@ -175,7 +160,7 @@ export class RostersStore {
   }
 
   async createMembership(
-    payload: CreateRosterPayload
+    payload: CreateRosterPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
@@ -185,9 +170,7 @@ export class RostersStore {
       return;
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : 'No se pudo inscribir al jugador en la plantilla.';
+        err instanceof Error ? err.message : 'No se pudo inscribir al jugador en la plantilla.';
       this.actionError.set(message);
       return { kind: 'serverError', message };
     }
@@ -195,23 +178,18 @@ export class RostersStore {
 
   async closeMembership(
     membershipId: string,
-    payload: UpdateRosterPayload
+    payload: UpdateRosterPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
-      const updated = await firstValueFrom(
-        this.updateRosterUC.execute(membershipId, payload)
-      );
+      const updated = await firstValueFrom(this.updateRosterUC.execute(membershipId, payload));
       this.rosterResource.update((current) =>
-        current.map((item) => (item.id === membershipId ? updated : item))
+        current.map((item) => (item.id === membershipId ? updated : item)),
       );
       this.successMessage.set('Vinculación en plantilla cerrada correctamente.');
       return;
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'No se pudo finalizar la vinculación.';
+      const message = err instanceof Error ? err.message : 'No se pudo finalizar la vinculación.';
       this.actionError.set(message);
       return { kind: 'serverError', message };
     }

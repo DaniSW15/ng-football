@@ -1,11 +1,5 @@
 import { Observable } from 'rxjs';
-import {
-  AuthSession,
-  AuthSessionResult,
-  LoginPayload,
-  RegisterPayload,
-  User,
-} from './auth.model';
+import { AuthSession, AuthSessionResult, LoginPayload, RegisterPayload, User } from './auth.model';
 
 /**
  * Puerto abstracto del dominio para Identity & Auth (/api/v1/auth).

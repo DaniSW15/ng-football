@@ -46,11 +46,7 @@ export interface RecordMatchEventFormModel {
   readonly detailJson: string;
 }
 
-export type MatchLiveConnectionState =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'error';
+export type MatchLiveConnectionState = 'disconnected' | 'connecting' | 'connected' | 'error';
 
 /** Eventos entrantes desde WS /api/v1/matches/{match_id}/live */
 export type MatchLiveEvent =

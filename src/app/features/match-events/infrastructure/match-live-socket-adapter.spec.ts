@@ -61,13 +61,13 @@ describe('MatchLiveSocketAdapter', () => {
   });
 
   it('should build ws URL correctly from http/https base URLs', () => {
-    expect(
-      buildLiveMatchWebSocketUrl('http://localhost:8000/api/v1', 'match-1')
-    ).toBe('ws://localhost:8000/api/v1/matches/match-1/live');
+    expect(buildLiveMatchWebSocketUrl('http://localhost:8000/api/v1', 'match-1')).toBe(
+      'ws://localhost:8000/api/v1/matches/match-1/live',
+    );
 
-    expect(
-      buildLiveMatchWebSocketUrl('https://api.example.com/api/v1/', 'match-1')
-    ).toBe('wss://api.example.com/api/v1/matches/match-1/live');
+    expect(buildLiveMatchWebSocketUrl('https://api.example.com/api/v1/', 'match-1')).toBe(
+      'wss://api.example.com/api/v1/matches/match-1/live',
+    );
   });
 
   it('should parse handshake, push events, heartbeat ping/pong, and close on unsubscribe', () => {
@@ -86,7 +86,7 @@ describe('MatchLiveSocketAdapter', () => {
           match_id: 'match-1',
           message: 'Connected to real-time live match timeline',
         }),
-      })
+      }),
     );
 
     vi.advanceTimersByTime(25_000);
@@ -101,7 +101,7 @@ describe('MatchLiveSocketAdapter', () => {
           home_score: 2,
           away_score: 1,
         }),
-      })
+      }),
     );
     fakeSocket.onmessage?.(
       new MessageEvent('message', {
@@ -121,7 +121,7 @@ describe('MatchLiveSocketAdapter', () => {
             created_at: '2026-11-25T01:00:00Z',
           },
         }),
-      })
+      }),
     );
 
     expect(received.map((item) => item.kind)).toEqual([

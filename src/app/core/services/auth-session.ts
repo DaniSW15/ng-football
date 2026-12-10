@@ -1,10 +1,6 @@
 import { computed, Service, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import type {
-  AuthSessionResult,
-  User,
-  UserRole,
-} from '@auth/domain/auth.model';
+import type { AuthSessionResult, User, UserRole } from '@auth/domain/auth.model';
 
 const ACCESS_TOKEN_KEY = 'ng_football_access_token';
 const REFRESH_TOKEN_KEY = 'ng_football_refresh_token';
@@ -16,24 +12,16 @@ const USER_KEY = 'ng_football_user';
  */
 @Service()
 export class AuthSessionService {
-  private readonly _accessToken = signal<string | null>(
-    this.readStorage(ACCESS_TOKEN_KEY)
-  );
-  private readonly _refreshToken = signal<string | null>(
-    this.readStorage(REFRESH_TOKEN_KEY)
-  );
+  private readonly _accessToken = signal<string | null>(this.readStorage(ACCESS_TOKEN_KEY));
+  private readonly _refreshToken = signal<string | null>(this.readStorage(REFRESH_TOKEN_KEY));
   private readonly _user = signal<User | null>(this.readUserStorage());
 
   readonly accessToken = this._accessToken.asReadonly();
   readonly refreshToken = this._refreshToken.asReadonly();
   readonly user = this._user.asReadonly();
 
-  readonly isAuthenticated = computed(
-    () => Boolean(this._accessToken() && this._user())
-  );
-  readonly userRole = computed<UserRole | null>(
-    () => this._user()?.role ?? null
-  );
+  readonly isAuthenticated = computed(() => Boolean(this._accessToken() && this._user()));
+  readonly userRole = computed<UserRole | null>(() => this._user()?.role ?? null);
   readonly isAdmin = computed(() => this._user()?.role === 'admin');
 
   /** Bloqueo compartido para deduplicar múltiples 401 concurrentes */

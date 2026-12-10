@@ -1,8 +1,5 @@
 import { StandingRow, TeamSeasonStats } from '@statistics/domain/statistics-model';
-import {
-  StandingRowResponseDto,
-  TeamSeasonStatsResponseDto,
-} from './dtos/statistics-api-dto';
+import { StandingRowResponseDto, TeamSeasonStatsResponseDto } from './dtos/statistics-api-dto';
 
 /** Mapeador bidireccional entre DTOs de estadísticas y entidades de dominio */
 export class StatisticsApiMapper {

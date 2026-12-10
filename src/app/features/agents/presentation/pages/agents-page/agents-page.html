@@ -92,6 +92,7 @@
               [streamingAssistantText]="store.streamingAssistantText()"
               [streamingToolCalls]="store.streamingToolCalls()"
               [lastTurnMetrics]="store.lastTurnMetrics()"
+              [canExecute]="store.canExecuteAgents()"
               [createSessionSubmit]="createSessionSubmit"
               [sendSyncSubmit]="sendSyncSubmit"
               (sessionSelected)="store.selectSession($event)"
@@ -109,6 +110,7 @@
         >
           <div class="panel-body">
             <app-agent-orchestrator-panel
+              [canExecute]="store.canExecuteAgents()"
               [orchestrating]="store.orchestrating()"
               [result]="store.orchestrationResult()"
               [submitOrchestrate]="orchestrateSubmit"

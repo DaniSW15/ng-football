@@ -19,9 +19,7 @@ describe('TeamsStore', () => {
   };
 
   beforeEach(() => {
-    renameSpy = vi.fn(() =>
-      of({ ...mockTeam, name: 'Real Madrid' })
-    );
+    renameSpy = vi.fn(() => of({ ...mockTeam, name: 'Real Madrid' }));
     deleteSpy = vi.fn(() => of(void 0));
 
     TestBed.configureTestingModule({
@@ -85,7 +83,7 @@ describe('TeamsStore', () => {
 
   it('should return serverError when renameTeam fails', async () => {
     renameSpy.mockReturnValueOnce(
-      throwError(() => new Error('No tienes permiso para realizar esta acción.'))
+      throwError(() => new Error('No tienes permiso para realizar esta acción.')),
     );
 
     const result = await store.renameTeam(mockTeam.id, { name: 'Nuevo Nombre' });

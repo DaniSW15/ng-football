@@ -23,7 +23,7 @@ describe('PlayerDetailPage', () => {
             paramMap: of(
               convertToParamMap({
                 playerId: '44444444-4444-4444-4444-444444444444',
-              })
+              }),
             ),
           },
         },
@@ -60,8 +60,6 @@ describe('PlayerDetailPage', () => {
 
   it('should create and load player detail from route parameter', () => {
     expect(component).toBeTruthy();
-    expect(loadPlayerByIdSpy).toHaveBeenCalledWith(
-      '44444444-4444-4444-4444-444444444444'
-    );
+    expect(loadPlayerByIdSpy).toHaveBeenCalledWith('44444444-4444-4444-4444-444444444444');
   });
 });

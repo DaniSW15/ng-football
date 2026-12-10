@@ -6,14 +6,8 @@ describe('StandingsTable', () => {
   let component: StandingsTable;
 
   const teamMap = new Map([
-    [
-      'team-1',
-      { id: 'team-1', name: 'Real Madrid', createdAt: '2026-01-01T00:00:00Z' },
-    ],
-    [
-      'team-2',
-      { id: 'team-2', name: 'FC Barcelona', createdAt: '2026-01-01T00:00:00Z' },
-    ],
+    ['team-1', { id: 'team-1', name: 'Real Madrid', createdAt: '2026-01-01T00:00:00Z' }],
+    ['team-2', { id: 'team-2', name: 'FC Barcelona', createdAt: '2026-01-01T00:00:00Z' }],
   ]);
 
   beforeEach(async () => {
@@ -58,7 +52,7 @@ describe('StandingsTable', () => {
   it('should render standings rows with team names and emit teamSelected on click', () => {
     const emitSpy = vi.spyOn(component.teamSelected, 'emit');
     const buttons = fixture.nativeElement.querySelectorAll(
-      '.team-select-btn'
+      '.team-select-btn',
     ) as NodeListOf<HTMLButtonElement>;
 
     expect(buttons.length).toBe(2);

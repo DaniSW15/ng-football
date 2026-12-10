@@ -1,13 +1,5 @@
-import {
-  CreateTeamPayload,
-  RenameTeamPayload,
-  Team,
-} from '@teams/domain/team.model';
-import {
-  CreateTeamRequestDto,
-  RenameTeamRequestDto,
-  TeamResponseDto,
-} from './dtos/team-api.dto';
+import { CreateTeamPayload, RenameTeamPayload, Team } from '@teams/domain/team.model';
+import { CreateTeamRequestDto, RenameTeamRequestDto, TeamResponseDto } from './dtos/team-api.dto';
 
 /**
  * Mapper: traduce entre el contrato del API (DTO snake_case)

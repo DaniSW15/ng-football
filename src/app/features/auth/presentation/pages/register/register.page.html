@@ -1,8 +1,5 @@
 <div class="auth-container">
-  <app-page-header
-    title="📝 Crear Cuenta"
-    subtitle="Regístrate en Football Manager"
-  />
+  <app-page-header title="📝 Crear Cuenta" subtitle="Regístrate en Football Manager" />
 
   @if (store.error(); as error) {
     <app-error-message [message]="error" />
@@ -57,10 +54,7 @@
       </select>
     </label>
 
-    <button
-      type="submit"
-      [disabled]="registerForm().submitting() || registerForm().invalid()"
-    >
+    <button type="submit" [disabled]="registerForm().submitting() || registerForm().invalid()">
       @if (registerForm().submitting()) {
         Registrando...
       } @else {

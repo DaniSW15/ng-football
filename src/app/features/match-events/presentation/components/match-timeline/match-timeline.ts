@@ -24,6 +24,7 @@ export class MatchTimeline {
   readonly playerById = input.required<Map<string, Player>>();
   readonly loading = input(false);
   readonly mutating = input(false);
+  readonly canDelete = input(true);
 
   readonly deleteEvent = output<string>();
 

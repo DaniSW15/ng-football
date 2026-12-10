@@ -1,18 +1,9 @@
 export type PrimaryPosition = 'GK' | 'DF' | 'MF' | 'FW';
 export type PreferredFoot = 'left' | 'right' | 'both';
 
-export const PRIMARY_POSITIONS: readonly PrimaryPosition[] = [
-  'GK',
-  'DF',
-  'MF',
-  'FW',
-] as const;
+export const PRIMARY_POSITIONS: readonly PrimaryPosition[] = ['GK', 'DF', 'MF', 'FW'] as const;
 
-export const PREFERRED_FEET: readonly PreferredFoot[] = [
-  'left',
-  'right',
-  'both',
-] as const;
+export const PREFERRED_FEET: readonly PreferredFoot[] = ['left', 'right', 'both'] as const;
 
 /** Entidad de dominio pura para Jugador */
 export interface Player {

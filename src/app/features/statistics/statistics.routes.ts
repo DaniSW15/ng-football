@@ -9,9 +9,9 @@ export const STATISTICS_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@statistics/presentation/pages/statistics-page/statistics-page'
-          ).then((m) => m.StatisticsPage),
+          import('@statistics/presentation/pages/statistics-page/statistics-page').then(
+            (m) => m.StatisticsPage,
+          ),
       },
     ],
   },

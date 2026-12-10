@@ -9,9 +9,7 @@ export const ROSTERS_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('@rosters/presentation/pages/roster-list/roster-list').then(
-            (m) => m.RosterList
-          ),
+          import('@rosters/presentation/pages/roster-list/roster-list').then((m) => m.RosterList),
       },
     ],
   },

@@ -65,7 +65,7 @@ export function todayLocalCalendarDate(now: Date = new Date()): string {
  */
 export function validateBirthDateRange(
   value: string,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): 'invalidDate' | 'futureDate' | 'maxAgeExceeded' | null {
   if (!isValidCalendarDate(value)) {
     return 'invalidDate';

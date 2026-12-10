@@ -8,11 +8,7 @@ describe('CompetitionHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        CompetitionHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [CompetitionHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(CompetitionHttpAdapter);
   });

@@ -36,9 +36,7 @@ describe('MatchEventForm', () => {
     });
     fixture.detectChanges();
 
-    const formEl = fixture.nativeElement.querySelector(
-      'form'
-    ) as HTMLFormElement;
+    const formEl = fixture.nativeElement.querySelector('form') as HTMLFormElement;
     formEl.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
@@ -57,17 +55,13 @@ describe('MatchEventForm', () => {
     component.eventModel.update((prev) => ({ ...prev, minute: '150' }));
     fixture.detectChanges();
 
-    const formEl = fixture.nativeElement.querySelector(
-      'form'
-    ) as HTMLFormElement;
+    const formEl = fixture.nativeElement.querySelector('form') as HTMLFormElement;
     formEl.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(submitSpy).not.toHaveBeenCalled();
-    const minuteInput = fixture.nativeElement.querySelector(
-      '#event-minute'
-    ) as HTMLInputElement;
+    const minuteInput = fixture.nativeElement.querySelector('#event-minute') as HTMLInputElement;
     expect(minuteInput.getAttribute('aria-invalid')).toBe('true');
   });
 });

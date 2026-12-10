@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { MatchHttpAdapter } from './match-http-adapter';
 
 describe('MatchHttpAdapter', () => {
@@ -26,11 +23,7 @@ describe('MatchHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MatchHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [MatchHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(MatchHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -90,7 +83,7 @@ describe('MatchHttpAdapter', () => {
         r.url === '/matches' &&
         r.params.get('season_id') === sampleDto.season_id &&
         r.params.get('status') === 'live' &&
-        r.params.get('matchday') === '14'
+        r.params.get('matchday') === '14',
     );
     expect(req.request.method).toBe('GET');
     req.flush([sampleDto]);

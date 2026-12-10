@@ -1,10 +1,7 @@
 import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { Team } from '@teams/domain/team.model';
-import {
-  EnrollTeamFormModel,
-  EnrollTeamPayload,
-} from '@seasons/domain/season-model';
+import { EnrollTeamFormModel, EnrollTeamPayload } from '@seasons/domain/season-model';
 import { enrollTeamSchema } from '@seasons/presentation/schemas/season.schema';
 
 @Component({
@@ -22,8 +19,7 @@ export class EnrollmentForm {
       (payload: EnrollTeamPayload) => Promise<{ kind: string; message: string } | void>
     >();
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('formEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly enrollmentModel = signal<EnrollTeamFormModel>({
     teamId: '',
@@ -52,9 +48,8 @@ export class EnrollmentForm {
       },
       onInvalid: () => {
         queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
+          const firstInvalid =
+            this.formElement()?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
           firstInvalid?.focus();
         });
       },

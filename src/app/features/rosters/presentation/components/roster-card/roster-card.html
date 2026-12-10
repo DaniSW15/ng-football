@@ -19,21 +19,14 @@
 
   <p class="period">
     📅 {{ formatDate(membership().startDate) }} —
-    {{
-      membership().endDate ? formatDate(membership().endDate!) : 'Actualidad'
-    }}
+    {{ membership().endDate ? formatDate(membership().endDate!) : 'Actualidad' }}
   </p>
 
   <p class="meta">🕒 Registrado: {{ membership().createdAt | date: 'short' }}</p>
 
   @if (membership().endDate === null) {
     @if (closing()) {
-      <form
-        #closeFormEl
-        [formRoot]="closeForm"
-        class="close-form"
-        novalidate
-      >
+      <form #closeFormEl [formRoot]="closeForm" class="close-form" novalidate>
         <div class="field">
           <label [for]="'close-end-date-' + membership().id">
             Fecha de cierre <span aria-hidden="true">*</span>
@@ -41,8 +34,7 @@
           <span [id]="'close-hint-' + membership().id" class="hint">
             Igual o posterior al {{ formatDate(membership().startDate) }}
           </span>
-          @let endInvalid =
-            closeForm.endDate().invalid() && closeForm.endDate().touched();
+          @let endInvalid = closeForm.endDate().invalid() && closeForm.endDate().touched();
           <input
             [id]="'close-end-date-' + membership().id"
             type="date"
@@ -63,11 +55,7 @@
         </div>
 
         <div class="action-row">
-          <button
-            type="submit"
-            class="btn-confirm"
-            [disabled]="closeForm().submitting()"
-          >
+          <button type="submit" class="btn-confirm" [disabled]="closeForm().submitting()">
             {{ closeForm().submitting() ? 'Cerrando...' : 'Confirmar cierre' }}
           </button>
           <button
@@ -81,9 +69,7 @@
         </div>
       </form>
     } @else {
-      <button type="button" class="btn-close" (click)="startClose()">
-        Finalizar vinculación
-      </button>
+      <button type="button" class="btn-close" (click)="startClose()">Finalizar vinculación</button>
     }
   }
 

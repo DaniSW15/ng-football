@@ -7,10 +7,7 @@ import { MatchRepository } from '@matches/domain/match-repository';
 export class RescheduleMatchUsecase {
   private readonly matchRepository = inject(MatchRepository);
 
-  execute(
-    matchId: string,
-    payload: RescheduleMatchPayload
-  ): Observable<Match> {
+  execute(matchId: string, payload: RescheduleMatchPayload): Observable<Match> {
     return this.matchRepository.reschedule(matchId, payload);
   }
 }

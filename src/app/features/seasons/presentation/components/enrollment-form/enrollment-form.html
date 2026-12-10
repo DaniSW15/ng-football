@@ -1,35 +1,28 @@
 <section class="form-card" aria-labelledby="enroll-team-heading">
   <h2 id="enroll-team-heading">Inscribir Equipo</h2>
 
-  <form
-    #formEl
-    [formRoot]="enrollmentForm"
-    aria-labelledby="enroll-team-heading"
-    novalidate
-  >
+  <form #formEl [formRoot]="enrollmentForm" aria-labelledby="enroll-team-heading" novalidate>
     <div class="field">
-      <label for="enroll-team-id">
-        Equipo <span aria-hidden="true">*</span>
-      </label>
+      <label for="enroll-team-id"> Equipo <span aria-hidden="true">*</span> </label>
       <span id="enroll-team-hint" class="hint">
         Selecciona un equipo registrado que aún no esté inscrito
       </span>
-      @let teamInvalid =
-        enrollmentForm.teamId().invalid() && enrollmentForm.teamId().touched();
+      @let teamInvalid = enrollmentForm.teamId().invalid() && enrollmentForm.teamId().touched();
       <select
         id="enroll-team-id"
         [formField]="enrollmentForm.teamId"
         [attr.aria-invalid]="teamInvalid ? 'true' : 'false'"
         [attr.aria-describedby]="
-          teamInvalid
-            ? 'enroll-team-hint enroll-team-error'
-            : 'enroll-team-hint'
+          teamInvalid ? 'enroll-team-hint enroll-team-error' : 'enroll-team-hint'
         "
       >
         <option value="">— Selecciona un equipo —</option>
         @for (team of teams(); track team.id) {
           <option [value]="team.id" [disabled]="isAlreadyEnrolled(team.id)">
-            {{ team.name }}@if (isAlreadyEnrolled(team.id)) { — Ya inscrito }
+            {{ team.name }}
+            @if (isAlreadyEnrolled(team.id)) {
+              — Ya inscrito
+            }
           </option>
         }
       </select>
@@ -47,8 +40,7 @@
         Máximo 20 caracteres (ej. Grupo A). Déjalo vacío si no aplica.
       </span>
       @let groupInvalid =
-        enrollmentForm.groupName().invalid() &&
-        enrollmentForm.groupName().touched();
+        enrollmentForm.groupName().invalid() && enrollmentForm.groupName().touched();
       <input
         id="enroll-group-name"
         type="text"
@@ -56,9 +48,7 @@
         placeholder="Ej: Grupo A"
         [attr.aria-invalid]="groupInvalid ? 'true' : 'false'"
         [attr.aria-describedby]="
-          groupInvalid
-            ? 'enroll-group-hint enroll-group-error'
-            : 'enroll-group-hint'
+          groupInvalid ? 'enroll-group-hint enroll-group-error' : 'enroll-group-hint'
         "
       />
       @if (groupInvalid) {

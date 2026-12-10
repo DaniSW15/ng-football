@@ -25,7 +25,7 @@ export class MatchLiveBanner {
   readonly reconnectRequested = output<void>();
 
   readonly statusLabel = computed(
-    () => CONNECTION_LABELS[this.connectionState()] ?? this.connectionState()
+    () => CONNECTION_LABELS[this.connectionState()] ?? this.connectionState(),
   );
 
   onReconnect(): void {

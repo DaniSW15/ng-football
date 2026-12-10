@@ -1,10 +1,4 @@
-import {
-  computed,
-  inject,
-  linkedSignal,
-  Service,
-  signal,
-} from '@angular/core';
+import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { Competition } from '@competitions/domain/competition-model';
@@ -46,9 +40,7 @@ export class MatchesStore {
   private readonly updateScoreUC = inject(UpdateMatchScoreUsecase);
   private readonly finishMatchUC = inject(FinishMatchUsecase);
   private readonly getCompetitionsUC = inject(GetCompetitionsUsecase);
-  private readonly getSeasonsByCompetitionUC = inject(
-    GetSeasonsByCompetitionUsecase
-  );
+  private readonly getSeasonsByCompetitionUC = inject(GetSeasonsByCompetitionUsecase);
   private readonly getTeamsUC = inject(GetTeamsUsecase);
 
   // --- Reference Catalogs & Filter Signals ---
@@ -72,7 +64,7 @@ export class MatchesStore {
   });
 
   readonly seasons = computed(() =>
-    this.seasonsResource.hasValue() ? this.seasonsResource.value() : []
+    this.seasonsResource.hasValue() ? this.seasonsResource.value() : [],
   );
 
   readonly selectedSeasonId = linkedSignal<Season[], string | null>({
@@ -87,10 +79,7 @@ export class MatchesStore {
   });
 
   // --- Matches List Resource ---
-  private readonly matchesResource = rxResource<
-    Match[],
-    ListMatchesFilters | undefined
-  >({
+  private readonly matchesResource = rxResource<Match[], ListMatchesFilters | undefined>({
     params: () => {
       const seasonId = this.selectedSeasonId();
       if (!seasonId) {
@@ -107,10 +96,7 @@ export class MatchesStore {
   });
 
   // --- Match Detail Resource ---
-  private readonly matchDetailResource = rxResource<
-    Match | null,
-    string | undefined
-  >({
+  private readonly matchDetailResource = rxResource<Match | null, string | undefined>({
     params: () => this.selectedMatchId() ?? undefined,
     stream: ({ params }) => this.getMatchUC.execute(params),
     defaultValue: null,
@@ -118,20 +104,20 @@ export class MatchesStore {
 
   // --- Public Computed Signals ---
   readonly matches = computed(() =>
-    this.matchesResource.hasValue() ? this.matchesResource.value() : []
+    this.matchesResource.hasValue() ? this.matchesResource.value() : [],
   );
   readonly matchCount = computed(() => this.matches().length);
   readonly selectedMatch = computed(() =>
-    this.matchDetailResource.hasValue() ? this.matchDetailResource.value() : null
+    this.matchDetailResource.hasValue() ? this.matchDetailResource.value() : null,
   );
   readonly isLoading = computed(
     () =>
       this.referenceLoading() ||
       this.seasonsResource.isLoading() ||
-      this.matchesResource.isLoading()
+      this.matchesResource.isLoading(),
   );
   readonly isDetailLoading = computed(
-    () => this.referenceLoading() || this.matchDetailResource.isLoading()
+    () => this.referenceLoading() || this.matchDetailResource.isLoading(),
   );
   readonly error = computed(
     () =>
@@ -139,13 +125,11 @@ export class MatchesStore {
       this.seasonsResource.error()?.message ??
       this.matchesResource.error()?.message ??
       this.matchDetailResource.error()?.message ??
-      null
+      null,
   );
-  readonly teamById = computed(
-    () => new Map(this.teams().map((team) => [team.id, team]))
-  );
+  readonly teamById = computed(() => new Map(this.teams().map((team) => [team.id, team])));
   readonly seasonById = computed(
-    () => new Map(this.seasons().map((season) => [season.id, season]))
+    () => new Map(this.seasons().map((season) => [season.id, season])),
   );
 
   clearFeedback(): void {
@@ -204,22 +188,19 @@ export class MatchesStore {
   }
 
   async scheduleMatch(
-    payload: ScheduleMatchPayload
+    payload: ScheduleMatchPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     this.mutating.set(true);
     try {
-      const created = await firstValueFrom(
-        this.scheduleMatchUC.execute(payload)
-      );
+      const created = await firstValueFrom(this.scheduleMatchUC.execute(payload));
       this.matchesResource.update((current) => [...current, created]);
       this.mutating.set(false);
       this.successMessage.set('Partido programado correctamente.');
       return;
     } catch (err) {
       this.mutating.set(false);
-      const message =
-        err instanceof Error ? err.message : 'No se pudo programar el partido.';
+      const message = err instanceof Error ? err.message : 'No se pudo programar el partido.';
       this.actionError.set(message);
       return { kind: 'serverError', message };
     }
@@ -227,51 +208,49 @@ export class MatchesStore {
 
   async rescheduleMatch(
     matchId: string,
-    payload: RescheduleMatchPayload
+    payload: RescheduleMatchPayload,
   ): Promise<{ kind: string; message: string } | void> {
     return this.runMatchMutation(
       () => firstValueFrom(this.rescheduleMatchUC.execute(matchId, payload)),
       'Partido reprogramado correctamente.',
-      'No se pudo reprogramar el partido.'
+      'No se pudo reprogramar el partido.',
     );
   }
 
-  async startMatch(
-    matchId: string
-  ): Promise<{ kind: string; message: string } | void> {
+  async startMatch(matchId: string): Promise<{ kind: string; message: string } | void> {
     return this.runMatchMutation(
       () => firstValueFrom(this.startMatchUC.execute(matchId)),
       'Partido iniciado en vivo (0 - 0).',
-      'No se pudo iniciar el partido.'
+      'No se pudo iniciar el partido.',
     );
   }
 
   async updateScore(
     matchId: string,
-    payload: UpdateMatchScorePayload
+    payload: UpdateMatchScorePayload,
   ): Promise<{ kind: string; message: string } | void> {
     return this.runMatchMutation(
       () => firstValueFrom(this.updateScoreUC.execute(matchId, payload)),
       'Marcador actualizado correctamente.',
-      'No se pudo actualizar el marcador.'
+      'No se pudo actualizar el marcador.',
     );
   }
 
   async finishMatch(
     matchId: string,
-    payload: FinishMatchPayload
+    payload: FinishMatchPayload,
   ): Promise<{ kind: string; message: string } | void> {
     return this.runMatchMutation(
       () => firstValueFrom(this.finishMatchUC.execute(matchId, payload)),
       'Partido finalizado correctamente.',
-      'No se pudo finalizar el partido.'
+      'No se pudo finalizar el partido.',
     );
   }
 
   private async runMatchMutation(
     request: () => Promise<Match>,
     successMsg: string,
-    fallbackErr: string
+    fallbackErr: string,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     this.mutating.set(true);
@@ -323,7 +302,7 @@ export class MatchesStore {
 
   private patchMatch(matchId: string, updater: (match: Match) => Match): void {
     this.matchesResource.update((current) =>
-      current.map((item) => (item.id === matchId ? updater(item) : item))
+      current.map((item) => (item.id === matchId ? updater(item) : item)),
     );
     if (this.matchDetailResource.hasValue()) {
       const current = this.matchDetailResource.value();

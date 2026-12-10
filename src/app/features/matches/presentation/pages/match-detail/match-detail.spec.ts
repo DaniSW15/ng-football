@@ -31,7 +31,7 @@ describe('MatchDetailPage', () => {
             paramMap: of(
               convertToParamMap({
                 matchId: '80211a0a-b3f6-4ed7-abb3-60cf5e184e61',
-              })
+              }),
             ),
           },
         },
@@ -75,9 +75,7 @@ describe('MatchDetailPage', () => {
             error: signal(null),
             successMessage: signal(null),
             connectionState: signal('connected'),
-            liveHandshakeMessage: signal(
-              'Connected to real-time live match timeline'
-            ),
+            liveHandshakeMessage: signal('Connected to real-time live match timeline'),
             lastHeartbeatAt: signal(null),
             liveError: signal(null),
             liveUpdates$: liveUpdates$.asObservable(),
@@ -97,12 +95,8 @@ describe('MatchDetailPage', () => {
 
   it('should create and load match detail from route parameter', () => {
     expect(component).toBeTruthy();
-    expect(loadMatchDetailSpy).toHaveBeenCalledWith(
-      '80211a0a-b3f6-4ed7-abb3-60cf5e184e61'
-    );
-    expect(loadMatchEventsSpy).toHaveBeenCalledWith(
-      '80211a0a-b3f6-4ed7-abb3-60cf5e184e61'
-    );
+    expect(loadMatchDetailSpy).toHaveBeenCalledWith('80211a0a-b3f6-4ed7-abb3-60cf5e184e61');
+    expect(loadMatchEventsSpy).toHaveBeenCalledWith('80211a0a-b3f6-4ed7-abb3-60cf5e184e61');
     expect(component.canStart()).toBe(true);
     expect(component.canReschedule()).toBe(true);
     expect(component.canUpdateScore()).toBe(false);
@@ -119,5 +113,11 @@ describe('MatchDetailPage', () => {
       homeScore: 1,
       awayScore: 0,
     });
+    expect(component.canWriteMatches()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-readonly-notice')).toBeTruthy();
+    expect(component.canWriteMatches()).toBe(false);
+    expect(
+      fixture.nativeElement.querySelector('app-readonly-notice')
+    ).toBeTruthy();
   });
 });

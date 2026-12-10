@@ -1,10 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import {
-  MatchEvent,
-  RecordMatchEventPayload,
-} from '@match-events/domain/match-event-model';
+import { MatchEvent, RecordMatchEventPayload } from '@match-events/domain/match-event-model';
 import { MatchEventRepository } from '@match-events/domain/match-event-repository';
 import { MatchEventResponseDto } from './dtos/match-event-api-dto';
 import { MatchEventApiMapper } from './match-event-api-mapper';
@@ -20,10 +17,7 @@ export class MatchEventHttpAdapter extends MatchEventRepository {
       .pipe(map((dtos) => dtos.map(MatchEventApiMapper.toDomain)));
   }
 
-  override record(
-    matchId: string,
-    payload: RecordMatchEventPayload
-  ): Observable<MatchEvent> {
+  override record(matchId: string, payload: RecordMatchEventPayload): Observable<MatchEvent> {
     const dto = MatchEventApiMapper.toRecordDto(payload);
     return this.http
       .post<MatchEventResponseDto>(`/matches/${matchId}/events`, dto)

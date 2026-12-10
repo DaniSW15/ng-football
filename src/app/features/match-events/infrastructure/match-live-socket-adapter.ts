@@ -17,22 +17,18 @@ export interface WebSocketLike {
 
 export type WebSocketFactory = (url: string) => WebSocketLike;
 
-export const MATCH_LIVE_WEBSOCKET_FACTORY =
-  new InjectionToken<WebSocketFactory | null>('MATCH_LIVE_WEBSOCKET_FACTORY', {
-    factory: () =>
-      typeof WebSocket !== 'undefined'
-        ? (url: string) => new WebSocket(url)
-        : null,
-  });
+export const MATCH_LIVE_WEBSOCKET_FACTORY = new InjectionToken<WebSocketFactory | null>(
+  'MATCH_LIVE_WEBSOCKET_FACTORY',
+  {
+    factory: () => (typeof WebSocket !== 'undefined' ? (url: string) => new WebSocket(url) : null),
+  },
+);
 
 const HEARTBEAT_INTERVAL_MS = 25_000;
 const WS_CONNECTING = 0;
 const WS_OPEN = 1;
 
-export function buildLiveMatchWebSocketUrl(
-  apiBaseUrl: string,
-  matchId: string
-): string {
+export function buildLiveMatchWebSocketUrl(apiBaseUrl: string, matchId: string): string {
   const trimmed = apiBaseUrl.replace(/\/+$/, '');
   if (/^https?:\/\//i.test(trimmed)) {
     return `${trimmed.replace(/^http/i, 'ws')}/matches/${matchId}/live`;
@@ -92,9 +88,7 @@ export class MatchLiveSocketAdapter extends MatchLiveStream {
       socket.onerror = () => {
         clearHeartbeat();
         if (!closedByConsumer) {
-          subscriber.error(
-            new Error('No se pudo mantener la conexión WebSocket en vivo.')
-          );
+          subscriber.error(new Error('No se pudo mantener la conexión WebSocket en vivo.'));
         }
       };
 
@@ -108,10 +102,7 @@ export class MatchLiveSocketAdapter extends MatchLiveStream {
       return () => {
         closedByConsumer = true;
         clearHeartbeat();
-        if (
-          socket.readyState === WS_CONNECTING ||
-          socket.readyState === WS_OPEN
-        ) {
+        if (socket.readyState === WS_CONNECTING || socket.readyState === WS_OPEN) {
           socket.close(1000, 'Client disconnected');
         }
       };

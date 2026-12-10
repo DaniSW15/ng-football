@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { CompetitionListPage } from './competition-list';
 import { CompetitionsStore } from '@competitions/presentation/state/competitions-store';
 
@@ -11,6 +12,7 @@ describe('CompetitionListPage', () => {
     await TestBed.configureTestingModule({
       imports: [CompetitionListPage],
       providers: [
+        provideRouter([]),
         {
           provide: CompetitionsStore,
           useValue: {

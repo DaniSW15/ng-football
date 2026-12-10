@@ -1,10 +1,4 @@
-import {
-  email,
-  maxLength,
-  minLength,
-  required,
-  schema,
-} from '@angular/forms/signals';
+import { email, maxLength, minLength, required, schema } from '@angular/forms/signals';
 import { LoginPayload, RegisterPayload } from '@auth/domain/auth.model';
 
 /**

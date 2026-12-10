@@ -1,8 +1,4 @@
-import {
-  CreatePlayerPayload,
-  Player,
-  UpdatePlayerPayload,
-} from '@players/domain/player-model';
+import { CreatePlayerPayload, Player, UpdatePlayerPayload } from '@players/domain/player-model';
 import {
   CreatePlayerRequestDto,
   PlayerResponseDto,
@@ -14,9 +10,7 @@ function normalizeOptionalText(value: string | null | undefined): string | null 
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function normalizeNationality(
-  value: string | null | undefined
-): string | null {
+function normalizeNationality(value: string | null | undefined): string | null {
   const clean = normalizeOptionalText(value);
   return clean ? clean.toUpperCase() : null;
 }

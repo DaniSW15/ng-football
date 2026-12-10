@@ -1,8 +1,4 @@
-import {
-  CreateRosterPayload,
-  Roster,
-  UpdateRosterPayload,
-} from '@rosters/domain/roster-model';
+import { CreateRosterPayload, Roster, UpdateRosterPayload } from '@rosters/domain/roster-model';
 import {
   CreateRosterRequestDto,
   RosterResponseDto,

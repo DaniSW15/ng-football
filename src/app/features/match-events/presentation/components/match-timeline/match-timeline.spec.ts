@@ -13,26 +13,32 @@ describe('MatchTimeline', () => {
     fixture = TestBed.createComponent(MatchTimeline);
     component = fixture.componentInstance;
 
-    fixture.componentRef.setInput('teamById', new Map([
-      ['team-1', { id: 'team-1', name: 'Real Madrid', createdAt: '2026-01-01T00:00:00Z' }],
-    ]));
-    fixture.componentRef.setInput('playerById', new Map([
-      [
-        'player-1',
-        {
-          id: 'player-1',
-          firstName: 'Kylian',
-          lastName: 'Mbappé',
-          primaryPosition: 'FW' as const,
-          knownName: null,
-          birthDate: null,
-          nationalityCode: null,
-          preferredFoot: null,
-          heightCm: null,
-          createdAt: '2026-01-01T00:00:00Z',
-        },
-      ],
-    ]));
+    fixture.componentRef.setInput(
+      'teamById',
+      new Map([
+        ['team-1', { id: 'team-1', name: 'Real Madrid', createdAt: '2026-01-01T00:00:00Z' }],
+      ]),
+    );
+    fixture.componentRef.setInput(
+      'playerById',
+      new Map([
+        [
+          'player-1',
+          {
+            id: 'player-1',
+            firstName: 'Kylian',
+            lastName: 'Mbappé',
+            primaryPosition: 'FW' as const,
+            knownName: null,
+            birthDate: null,
+            nationalityCode: null,
+            preferredFoot: null,
+            heightCm: null,
+            createdAt: '2026-01-01T00:00:00Z',
+          },
+        ],
+      ]),
+    );
     fixture.componentRef.setInput('events', [
       {
         id: 'evt-1',
@@ -59,9 +65,7 @@ describe('MatchTimeline', () => {
     expect(text).toContain('xg: 0.42');
 
     const emitSpy = vi.spyOn(component.deleteEvent, 'emit');
-    const delBtn = fixture.nativeElement.querySelector(
-      '.btn-delete'
-    ) as HTMLButtonElement;
+    const delBtn = fixture.nativeElement.querySelector('.btn-delete') as HTMLButtonElement;
     delBtn.click();
 
     expect(emitSpy).toHaveBeenCalledWith('evt-1');

@@ -39,13 +39,11 @@
           <strong>Periodo:</strong>
           {{ formatDate(season.startDate) }} — {{ formatDate(season.endDate) }}
         </p>
-        <p>
-          <strong>Creada:</strong> {{ season.createdAt | date: 'short' }}
-        </p>
+        <p><strong>Creada:</strong> {{ season.createdAt | date: 'short' }}</p>
         <p class="id-meta"><strong>ID:</strong> {{ season.id }}</p>
       </div>
 
-      @if (season.status === 'draft') {
+      @if (canWriteSeasons() && season.status === 'draft') {
         <div class="summary-actions">
           @if (confirmingActivate()) {
             <div class="confirm-group" role="group" aria-label="Confirmar activación">
@@ -56,9 +54,7 @@
                 (click)="confirmActivate(season.id)"
               >
                 {{
-                  store.activatingSeasonId() === season.id
-                    ? 'Activando...'
-                    : 'Confirmar activación'
+                  store.activatingSeasonId() === season.id ? 'Activando...' : 'Confirmar activación'
                 }}
               </button>
               <button
@@ -77,22 +73,22 @@
               [disabled]="store.activatingSeasonId() === season.id"
               (click)="startConfirm()"
             >
-              {{
-                store.activatingSeasonId() === season.id
-                  ? 'Activando...'
-                  : 'Activar temporada'
-              }}
+              {{ store.activatingSeasonId() === season.id ? 'Activando...' : 'Activar temporada' }}
             </button>
           }
         </div>
       }
     </section>
 
-    <app-enrollment-form
-      [teams]="store.teams()"
-      [enrolledTeamIds]="store.enrolledTeamIds()"
-      [submitEnrollment]="enrollTeamHandler"
-    />
+    @if (canWriteSeasons()) {
+      <app-enrollment-form
+        [teams]="store.teams()"
+        [enrolledTeamIds]="store.enrolledTeamIds()"
+        [submitEnrollment]="enrollTeamHandler"
+      />
+    } @else {
+      <app-readonly-notice permission="seasons:write" />
+    }
 
     <section aria-labelledby="enrollments-heading">
       <h2 id="enrollments-heading">Equipos Inscritos</h2>
@@ -106,18 +102,13 @@
                 <span class="group-badge">{{ group }}</span>
               }
             </div>
-            <p class="meta">
-              Inscrito: {{ enrollment.createdAt | date: 'short' }}
-            </p>
+            <p class="meta">Inscrito: {{ enrollment.createdAt | date: 'short' }}</p>
             <footer class="card-footer">
               <small>ID inscripción: {{ enrollment.id.slice(0, 8) }}...</small>
             </footer>
           </article>
         } @empty {
-          <app-empty-state
-            icon="👥"
-            message="No hay equipos inscritos en esta temporada aún."
-          />
+          <app-empty-state icon="👥" message="No hay equipos inscritos en esta temporada aún." />
         }
       </div>
     </section>

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, InjectionToken, Service } from '@angular/core';
 import { firstValueFrom, map, Observable } from 'rxjs';
 import { API_CONFIG } from '@core/config/api.config';
+import { extractApiErrorDetail, formatHttpStatusMessage } from '@core/http/api-error.utils';
 import { AuthSessionService } from '@core/services/auth-session';
 import { AuthRepository } from '@auth/domain/auth-repository';
 import {
@@ -35,50 +36,14 @@ export const AGENT_SSE_FETCH = new InjectionToken<FetchLike | null>('AGENT_SSE_F
 });
 
 async function extractHttpErrorMessage(response: Response): Promise<string> {
+  let detail: string | null = null;
   try {
-    const body = (await response.json()) as {
-      detail?: unknown;
-      title?: unknown;
-      message?: unknown;
-    };
-    if (typeof body?.detail === 'string' && body.detail.trim()) {
-      return body.detail;
-    }
-    if (Array.isArray(body?.detail)) {
-      const msgs = body.detail
-        .map((item) =>
-          typeof (item as { msg?: unknown })?.msg === 'string'
-            ? (item as { msg: string }).msg
-            : null,
-        )
-        .filter((msg): msg is string => msg !== null);
-      if (msgs.length > 0) {
-        return msgs.join(' · ');
-      }
-    }
-    if (typeof body?.title === 'string' && body.title.trim()) {
-      return body.title;
-    }
-    if (typeof body?.message === 'string' && body.message.trim()) {
-      return body.message;
-    }
+    const body: unknown = await response.json();
+    detail = extractApiErrorDetail(body);
   } catch {
     // Non-JSON error body falls back to status text
   }
-
-  if (response.status === 429) {
-    return 'Límite de solicitudes o cuota de tokens FinOps excedida.';
-  }
-  if (response.status === 404) {
-    return 'Sesión o perfil de agente no encontrado.';
-  }
-  if (response.status === 403) {
-    return 'No tienes permiso para ejecutar agentes IA.';
-  }
-  if (response.status === 401) {
-    return 'Sesión expirada o no autorizada.';
-  }
-  return `Error en streaming SSE (${response.status}).`;
+  return formatHttpStatusMessage(response.status, detail);
 }
 
 /**

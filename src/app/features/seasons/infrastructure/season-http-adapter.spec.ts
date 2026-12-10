@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SeasonHttpAdapter } from './season-http-adapter';
 
 describe('SeasonHttpAdapter', () => {
@@ -12,11 +9,7 @@ describe('SeasonHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SeasonHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [SeasonHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(SeasonHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -40,9 +33,7 @@ describe('SeasonHttpAdapter', () => {
       })
       .subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/competitions/22222222-2222-2222-2222-222222222222/seasons'
-    );
+    const req = httpTesting.expectOne('/competitions/22222222-2222-2222-2222-222222222222/seasons');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       name: '2025/2026',
@@ -77,9 +68,7 @@ describe('SeasonHttpAdapter', () => {
       .getByCompetition('22222222-2222-2222-2222-222222222222')
       .subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/competitions/22222222-2222-2222-2222-222222222222/seasons'
-    );
+    const req = httpTesting.expectOne('/competitions/22222222-2222-2222-2222-222222222222/seasons');
     expect(req.request.method).toBe('GET');
     req.flush([
       {
@@ -108,13 +97,9 @@ describe('SeasonHttpAdapter', () => {
 
   it('should get a season by id via GET /seasons/{id}', () => {
     let result: unknown;
-    adapter
-      .getById('a7d846ec-314c-480f-9101-9b270efc89b1')
-      .subscribe((res) => (result = res));
+    adapter.getById('a7d846ec-314c-480f-9101-9b270efc89b1').subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/seasons/a7d846ec-314c-480f-9101-9b270efc89b1'
-    );
+    const req = httpTesting.expectOne('/seasons/a7d846ec-314c-480f-9101-9b270efc89b1');
     expect(req.request.method).toBe('GET');
     req.flush({
       id: 'a7d846ec-314c-480f-9101-9b270efc89b1',
@@ -134,13 +119,9 @@ describe('SeasonHttpAdapter', () => {
 
   it('should activate a season via POST /seasons/{id}/activate with empty body', () => {
     let result: unknown;
-    adapter
-      .activate('a7d846ec-314c-480f-9101-9b270efc89b1')
-      .subscribe((res) => (result = res));
+    adapter.activate('a7d846ec-314c-480f-9101-9b270efc89b1').subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/activate'
-    );
+    const req = httpTesting.expectOne('/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/activate');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toBeNull();
     req.flush({
@@ -165,9 +146,7 @@ describe('SeasonHttpAdapter', () => {
       })
       .subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/enrollments'
-    );
+    const req = httpTesting.expectOne('/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/enrollments');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       team_id: '11111111-1111-1111-1111-111111111111',
@@ -197,9 +176,7 @@ describe('SeasonHttpAdapter', () => {
       .getEnrollments('a7d846ec-314c-480f-9101-9b270efc89b1')
       .subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/enrollments'
-    );
+    const req = httpTesting.expectOne('/seasons/a7d846ec-314c-480f-9101-9b270efc89b1/enrollments');
     expect(req.request.method).toBe('GET');
     req.flush([
       {

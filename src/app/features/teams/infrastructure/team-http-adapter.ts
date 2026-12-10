@@ -3,11 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 import { TeamRepository } from '@teams/domain/team-repository';
-import {
-  CreateTeamPayload,
-  RenameTeamPayload,
-  Team,
-} from '@teams/domain/team.model';
+import { CreateTeamPayload, RenameTeamPayload, Team } from '@teams/domain/team.model';
 import { TeamResponseDto } from './dtos/team-api.dto';
 import { TeamApiMapper } from './team-api-mapper';
 
@@ -26,23 +22,17 @@ export class TeamHttpAdapter extends TeamRepository {
   }
 
   override getById(id: string): Observable<Team> {
-    return this.http
-      .get<TeamResponseDto>(`/teams/${id}`)
-      .pipe(map(TeamApiMapper.toDomain));
+    return this.http.get<TeamResponseDto>(`/teams/${id}`).pipe(map(TeamApiMapper.toDomain));
   }
 
   override create(payload: CreateTeamPayload): Observable<Team> {
     const dto = TeamApiMapper.toCreateDto(payload);
-    return this.http
-      .post<TeamResponseDto>('/teams', dto)
-      .pipe(map(TeamApiMapper.toDomain));
+    return this.http.post<TeamResponseDto>('/teams', dto).pipe(map(TeamApiMapper.toDomain));
   }
 
   override rename(id: string, payload: RenameTeamPayload): Observable<Team> {
     const dto = TeamApiMapper.toRenameDto(payload);
-    return this.http
-      .patch<TeamResponseDto>(`/teams/${id}`, dto)
-      .pipe(map(TeamApiMapper.toDomain));
+    return this.http.patch<TeamResponseDto>(`/teams/${id}`, dto).pipe(map(TeamApiMapper.toDomain));
   }
 
   override delete(id: string): Observable<void> {

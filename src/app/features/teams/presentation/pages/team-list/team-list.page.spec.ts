@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TeamListPage } from './team-list.page';
 import { TeamsStore } from '@teams/presentation/state/teams-store';
 
@@ -11,6 +12,7 @@ describe('TeamListPage', () => {
     await TestBed.configureTestingModule({
       imports: [TeamListPage],
       providers: [
+        provideRouter([]),
         {
           provide: TeamsStore,
           useValue: {

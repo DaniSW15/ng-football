@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PlayerHttpAdapter } from './player-http-adapter';
 
 describe('PlayerHttpAdapter', () => {
@@ -25,11 +22,7 @@ describe('PlayerHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        PlayerHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [PlayerHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(PlayerHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -45,15 +38,13 @@ describe('PlayerHttpAdapter', () => {
 
   it('should list players with optional search and position query params', () => {
     let result: unknown;
-    adapter
-      .getAll({ search: '  Vini ', position: 'FW' })
-      .subscribe((res) => (result = res));
+    adapter.getAll({ search: '  Vini ', position: 'FW' }).subscribe((res) => (result = res));
 
     const req = httpTesting.expectOne(
       (r) =>
         r.url === '/players' &&
         r.params.get('search') === 'Vini' &&
-        r.params.get('position') === 'FW'
+        r.params.get('position') === 'FW',
     );
     expect(req.request.method).toBe('GET');
     req.flush([sampleDto]);

@@ -71,6 +71,7 @@ describe('AgentsStore', () => {
           provide: AuthSessionService,
           useValue: {
             isAdmin: signal(true),
+            userRole: signal('admin'),
             user: signal({
               id: 'user-1',
               email: 'admin@test.com',

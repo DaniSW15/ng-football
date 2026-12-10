@@ -1,13 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  catchError,
-  EMPTY,
-  firstValueFrom,
-  Subject,
-  switchMap,
-  tap,
-} from 'rxjs';
+import { catchError, EMPTY, firstValueFrom, Subject, switchMap, tap } from 'rxjs';
 import { Player } from '@players/domain/player-model';
 import { GetPlayers } from '@players/application/get-players';
 import {
@@ -51,18 +44,16 @@ export class MatchEventsStore {
   readonly liveUpdates$ = this.liveUpdatesSubject.asObservable();
 
   // --- Events Resource ---
-  private readonly eventsResource = rxResource<MatchEvent[], string | undefined>(
-    {
-      params: () => this.selectedMatchId() ?? undefined,
-      stream: ({ params }) => this.getEventsUC.execute(params),
-      defaultValue: [],
-    }
-  );
+  private readonly eventsResource = rxResource<MatchEvent[], string | undefined>({
+    params: () => this.selectedMatchId() ?? undefined,
+    stream: ({ params }) => this.getEventsUC.execute(params),
+    defaultValue: [],
+  });
 
   readonly events = computed(() =>
     sortMatchEventsChronologically(
-      this.eventsResource.hasValue() ? this.eventsResource.value() : []
-    )
+      this.eventsResource.hasValue() ? this.eventsResource.value() : [],
+    ),
   );
 
   readonly eventCount = computed(() => this.events().length);
@@ -70,12 +61,11 @@ export class MatchEventsStore {
   readonly isLoading = computed(() => this.eventsResource.isLoading());
 
   readonly error = computed(
-    () =>
-      this.actionError() ?? this.eventsResource.error()?.message ?? null
+    () => this.actionError() ?? this.eventsResource.error()?.message ?? null,
   );
 
   readonly playerById = computed(
-    () => new Map(this.players().map((player) => [player.id, player]))
+    () => new Map(this.players().map((player) => [player.id, player])),
   );
 
   constructor() {
@@ -107,15 +97,13 @@ export class MatchEventsStore {
             catchError((err) => {
               this.connectionState.set('error');
               this.liveError.set(
-                err instanceof Error
-                  ? err.message
-                  : 'Error en la conexión en tiempo real.'
+                err instanceof Error ? err.message : 'Error en la conexión en tiempo real.',
               );
               return EMPTY;
-            })
+            }),
           );
         }),
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
       )
       .subscribe();
   }
@@ -151,22 +139,19 @@ export class MatchEventsStore {
 
   async recordEvent(
     matchId: string,
-    payload: RecordMatchEventPayload
+    payload: RecordMatchEventPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     this.mutating.set(true);
     try {
-      const created = await firstValueFrom(
-        this.recordEventUC.execute(matchId, payload)
-      );
+      const created = await firstValueFrom(this.recordEventUC.execute(matchId, payload));
       this.upsertEvent(created);
       this.mutating.set(false);
       this.successMessage.set('Evento registrado correctamente.');
       return;
     } catch (err) {
       this.mutating.set(false);
-      const message =
-        err instanceof Error ? err.message : 'No se pudo registrar el evento.';
+      const message = err instanceof Error ? err.message : 'No se pudo registrar el evento.';
       this.actionError.set(message);
       return { kind: 'serverError', message };
     }
@@ -177,16 +162,12 @@ export class MatchEventsStore {
     this.mutating.set(true);
     try {
       await firstValueFrom(this.deleteEventUC.execute(eventId));
-      this.eventsResource.update((current) =>
-        current.filter((item) => item.id !== eventId)
-      );
+      this.eventsResource.update((current) => current.filter((item) => item.id !== eventId));
       this.mutating.set(false);
       this.successMessage.set('Evento eliminado correctamente.');
     } catch (err) {
       this.mutating.set(false);
-      this.actionError.set(
-        err instanceof Error ? err.message : 'No se pudo eliminar el evento.'
-      );
+      this.actionError.set(err instanceof Error ? err.message : 'No se pudo eliminar el evento.');
     }
   }
 
@@ -218,9 +199,7 @@ export class MatchEventsStore {
     this.eventsResource.update((current) => {
       const exists = current.some((item) => item.id === incoming.id);
       if (exists) {
-        return current.map((item) =>
-          item.id === incoming.id ? incoming : item
-        );
+        return current.map((item) => (item.id === incoming.id ? incoming : item));
       }
       return [...current, incoming];
     });

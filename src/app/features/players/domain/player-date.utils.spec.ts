@@ -16,9 +16,7 @@ describe('player-date.utils', () => {
     const refDate = new Date(2026, 11, 5);
     expect(validateBirthDateRange('2000-07-12', refDate)).toBeNull();
     expect(validateBirthDateRange('2026-12-06', refDate)).toBe('futureDate');
-    expect(validateBirthDateRange('1920-01-01', refDate)).toBe(
-      'maxAgeExceeded'
-    );
+    expect(validateBirthDateRange('1920-01-01', refDate)).toBe('maxAgeExceeded');
   });
 
   it('formats birth date without UTC timezone shift', () => {

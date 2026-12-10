@@ -43,15 +43,10 @@ export class MatchHttpAdapter extends MatchRepository {
 
   override schedule(payload: ScheduleMatchPayload): Observable<Match> {
     const dto = MatchApiMapper.toScheduleDto(payload);
-    return this.http
-      .post<MatchResponseDto>('/matches', dto)
-      .pipe(map(MatchApiMapper.toDomain));
+    return this.http.post<MatchResponseDto>('/matches', dto).pipe(map(MatchApiMapper.toDomain));
   }
 
-  override reschedule(
-    matchId: string,
-    payload: RescheduleMatchPayload
-  ): Observable<Match> {
+  override reschedule(matchId: string, payload: RescheduleMatchPayload): Observable<Match> {
     const dto = MatchApiMapper.toRescheduleDto(payload);
     return this.http
       .patch<MatchResponseDto>(`/matches/${matchId}/schedule`, dto)
@@ -64,20 +59,14 @@ export class MatchHttpAdapter extends MatchRepository {
       .pipe(map(MatchApiMapper.toDomain));
   }
 
-  override updateScore(
-    matchId: string,
-    payload: UpdateMatchScorePayload
-  ): Observable<Match> {
+  override updateScore(matchId: string, payload: UpdateMatchScorePayload): Observable<Match> {
     const dto = MatchApiMapper.toUpdateScoreDto(payload);
     return this.http
       .patch<MatchResponseDto>(`/matches/${matchId}/score`, dto)
       .pipe(map(MatchApiMapper.toDomain));
   }
 
-  override finish(
-    matchId: string,
-    payload: FinishMatchPayload
-  ): Observable<Match> {
+  override finish(matchId: string, payload: FinishMatchPayload): Observable<Match> {
     const dto = MatchApiMapper.toFinishDto(payload);
     return this.http
       .post<MatchResponseDto>(`/matches/${matchId}/finish`, dto)

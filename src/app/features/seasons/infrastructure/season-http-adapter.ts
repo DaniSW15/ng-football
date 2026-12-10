@@ -8,10 +8,7 @@ import {
   EnrollTeamPayload,
   Season,
 } from '@seasons/domain/season-model';
-import {
-  EnrollmentResponseDto,
-  SeasonResponseDto,
-} from './dtos/season-api-dto';
+import { EnrollmentResponseDto, SeasonResponseDto } from './dtos/season-api-dto';
 import { SeasonApiMapper } from './season-api-mapper';
 
 /**
@@ -34,10 +31,7 @@ export class SeasonHttpAdapter extends SeasonRepository {
       .pipe(map(SeasonApiMapper.toDomain));
   }
 
-  override create(
-    competitionId: string,
-    payload: CreateSeasonPayload
-  ): Observable<Season> {
+  override create(competitionId: string, payload: CreateSeasonPayload): Observable<Season> {
     const dto = SeasonApiMapper.toCreateDto(payload);
     return this.http
       .post<SeasonResponseDto>(`/competitions/${competitionId}/seasons`, dto)
@@ -56,10 +50,7 @@ export class SeasonHttpAdapter extends SeasonRepository {
       .pipe(map((dtos) => dtos.map(SeasonApiMapper.enrollmentToDomain)));
   }
 
-  override enrollTeam(
-    seasonId: string,
-    payload: EnrollTeamPayload
-  ): Observable<Enrollment> {
+  override enrollTeam(seasonId: string, payload: EnrollTeamPayload): Observable<Enrollment> {
     const dto = SeasonApiMapper.toEnrollDto(payload);
     return this.http
       .post<EnrollmentResponseDto>(`/seasons/${seasonId}/enrollments`, dto)

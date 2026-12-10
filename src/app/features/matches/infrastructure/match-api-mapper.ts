@@ -27,9 +27,7 @@ export class MatchApiMapper {
       kickoffAt: dto.kickoff_at,
       status: dto.status,
       matchday: dto.matchday,
-      score: dto.score
-        ? { home: dto.score.home, away: dto.score.away }
-        : null,
+      score: dto.score ? { home: dto.score.home, away: dto.score.away } : null,
       version: dto.version,
       createdAt: dto.created_at,
       updatedAt: dto.updated_at,
@@ -46,18 +44,14 @@ export class MatchApiMapper {
     };
   }
 
-  static toRescheduleDto(
-    payload: RescheduleMatchPayload
-  ): RescheduleMatchRequestDto {
+  static toRescheduleDto(payload: RescheduleMatchPayload): RescheduleMatchRequestDto {
     return {
       kickoff_at: payload.kickoffAt,
       matchday: payload.matchday ?? null,
     };
   }
 
-  static toUpdateScoreDto(
-    payload: UpdateMatchScorePayload
-  ): UpdateScoreRequestDto {
+  static toUpdateScoreDto(payload: UpdateMatchScorePayload): UpdateScoreRequestDto {
     return {
       home_score: payload.homeScore,
       away_score: payload.awayScore,

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { AgentsPage } from './agents-page';
 import { AgentsStore } from '@agents/presentation/state/agents-store';
 
@@ -14,6 +15,7 @@ describe('AgentsPage', () => {
     await TestBed.configureTestingModule({
       imports: [AgentsPage],
       providers: [
+        provideRouter([]),
         {
           provide: AgentsStore,
           useValue: {
@@ -34,6 +36,7 @@ describe('AgentsPage', () => {
             orchestrationResult: signal(null),
             budget: signal(null),
             isAdmin: signal(false),
+            canExecuteAgents: signal(true),
             currentUserId: signal('u1'),
             error: signal(null),
             successMessage: signal(null),

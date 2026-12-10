@@ -1,10 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { EmptyState, ErrorMessage, PageHeader } from '@shared';
-import {
-  MATCH_STATUSES,
-  MatchStatus,
-  ScheduleMatchPayload,
-} from '@matches/domain/match-model';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { AccessControlService } from '@core';
+import { EmptyState, ErrorMessage, PageHeader, ReadonlyNotice } from '@shared';
+import { MATCH_STATUSES, MatchStatus, ScheduleMatchPayload } from '@matches/domain/match-model';
 import { getMatchStatusLabel } from '@matches/domain/match-labels.utils';
 import { MatchCard } from '@matches/presentation/components/match-card/match-card';
 import { MatchForm } from '@matches/presentation/components/match-form/match-form';
@@ -13,19 +10,21 @@ import { MatchesStore } from '@matches/presentation/state/matches-store';
 @Component({
   selector: 'app-match-list',
   standalone: true,
-  imports: [MatchCard, MatchForm, PageHeader, EmptyState, ErrorMessage],
+  imports: [MatchCard, MatchForm, PageHeader, EmptyState, ErrorMessage, ReadonlyNotice],
   templateUrl: './match-list.html',
   styleUrl: './match-list.scss',
 })
 export class MatchList implements OnInit {
   protected readonly store = inject(MatchesStore);
+  private readonly access = inject(AccessControlService);
+  readonly canWriteMatches = computed(() => this.access.hasPermission('matches:write'));
   readonly statuses = MATCH_STATUSES;
 
   readonly statusDraft = signal<'' | MatchStatus>('');
   readonly matchdayDraft = signal<string>('');
 
   readonly scheduleMatchHandler = (
-    payload: ScheduleMatchPayload
+    payload: ScheduleMatchPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     return this.store.scheduleMatch(payload);
   };
@@ -49,9 +48,7 @@ export class MatchList implements OnInit {
   }
 
   onStatusChange(event: Event): void {
-    this.statusDraft.set(
-      (event.target as HTMLSelectElement).value as '' | MatchStatus
-    );
+    this.statusDraft.set((event.target as HTMLSelectElement).value as '' | MatchStatus);
   }
 
   onMatchdayInput(event: Event): void {

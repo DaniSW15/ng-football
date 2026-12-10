@@ -34,10 +34,14 @@
   }
 
   @if (store.selectedCompetitionId()) {
-    <app-season-form
-      [competitionName]="store.selectedCompetition()?.name ?? null"
-      [submitSeason]="createSeasonHandler"
-    />
+    @if (canWriteSeasons()) {
+      <app-season-form
+        [competitionName]="store.selectedCompetition()?.name ?? null"
+        [submitSeason]="createSeasonHandler"
+      />
+    } @else {
+      <app-readonly-notice permission="seasons:write" />
+    }
 
     @if (store.isLoading()) {
       <p>Cargando temporadas...</p>

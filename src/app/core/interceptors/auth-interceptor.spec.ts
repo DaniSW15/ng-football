@@ -1,13 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  HttpClient,
-  provideHttpClient,
-  withInterceptors,
-} from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { authInterceptor } from './auth-interceptor';
@@ -100,15 +93,11 @@ describe('authInterceptor', () => {
     });
 
     const firstReq = httpTesting.expectOne('/auth/me');
-    expect(firstReq.request.headers.get('Authorization')).toBe(
-      'Bearer expired-token'
-    );
+    expect(firstReq.request.headers.get('Authorization')).toBe('Bearer expired-token');
     firstReq.flush('Unauthorized', { status: 401, statusText: 'Unauthorized' });
 
     const retryReq = httpTesting.expectOne('/auth/me');
-    expect(retryReq.request.headers.get('Authorization')).toBe(
-      'Bearer new-access-token'
-    );
+    expect(retryReq.request.headers.get('Authorization')).toBe('Bearer new-access-token');
     retryReq.flush({ id: 'u1' });
 
     expect(responseData).toEqual({ id: 'u1' });

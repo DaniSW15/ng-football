@@ -1,14 +1,15 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
+import { AccessControlService } from '@core';
 import { TeamsStore } from '@teams/presentation/state/teams-store';
 import { TeamCard } from '@teams/presentation/components/team-card/team-card';
 import { TeamForm } from '@teams/presentation/components/team-form/team-form';
 import { CreateTeamPayload, RenameTeamPayload } from '@teams/domain/team.model';
-import { PageHeader, EmptyState, ErrorMessage } from '@shared';
+import { PageHeader, EmptyState, ErrorMessage, ReadonlyNotice } from '@shared';
 
 @Component({
   selector: 'app-team-list',
   standalone: true,
-  imports: [TeamCard, TeamForm, PageHeader, EmptyState, ErrorMessage],
+  imports: [TeamCard, TeamForm, PageHeader, EmptyState, ErrorMessage, ReadonlyNotice],
   templateUrl: './team-list.page.html',
   styles: [
     `
@@ -43,16 +44,18 @@ import { PageHeader, EmptyState, ErrorMessage } from '@shared';
 })
 export class TeamListPage implements OnInit {
   protected readonly store = inject(TeamsStore);
+  private readonly access = inject(AccessControlService);
+  readonly canWriteTeams = computed(() => this.access.hasPermission('teams:write'));
 
   readonly createTeamHandler = (
-    payload: CreateTeamPayload
+    payload: CreateTeamPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     return this.store.createTeam(payload);
   };
 
   readonly renameTeamHandler = (
     id: string,
-    payload: RenameTeamPayload
+    payload: RenameTeamPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     return this.store.renameTeam(id, payload);
   };

@@ -25,10 +25,7 @@ describe('MatchForm', () => {
 
     fixture = TestBed.createComponent(MatchForm);
     fixture.componentRef.setInput('teams', teams);
-    fixture.componentRef.setInput(
-      'seasonId',
-      'a7d846ec-314c-480f-9101-9b270efc89b1'
-    );
+    fixture.componentRef.setInput('seasonId', 'a7d846ec-314c-480f-9101-9b270efc89b1');
     fixture.componentRef.setInput('submitSchedule', async () => undefined);
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -48,7 +48,7 @@ describe('MatchCard', () => {
             createdAt: '2026-11-25T01:00:00Z',
           },
         ],
-      ])
+      ]),
     );
     component = fixture.componentInstance;
     fixture.detectChanges();

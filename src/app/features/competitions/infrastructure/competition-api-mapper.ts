@@ -25,9 +25,7 @@ export class CompetitionApiMapper {
     };
   }
 
-  static toCreateDto(
-    payload: CreateCompetitionPayload
-  ): CreateCompetitionRequestDto {
+  static toCreateDto(payload: CreateCompetitionPayload): CreateCompetitionRequestDto {
     return {
       name: payload.name,
       competition_type: payload.competitionType,
@@ -36,9 +34,7 @@ export class CompetitionApiMapper {
     };
   }
 
-  static toRenameDto(
-    payload: RenameCompetitionPayload
-  ): RenameCompetitionRequestDto {
+  static toRenameDto(payload: RenameCompetitionPayload): RenameCompetitionRequestDto {
     return {
       name: payload.name,
     };

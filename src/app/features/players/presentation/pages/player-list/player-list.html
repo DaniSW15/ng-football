@@ -6,7 +6,11 @@
     <span class="badge">{{ store.playerCount() }} jugadores</span>
   </app-page-header>
 
-  <app-player-form [submitCreate]="createPlayerHandler" />
+  @if (canWritePlayers()) {
+    <app-player-form [submitCreate]="createPlayerHandler" />
+  } @else {
+    <app-readonly-notice permission="players:write" />
+  }
 
   <search class="filter-panel">
     <form (submit)="onFilterSubmit($event)" class="filter-form">
@@ -43,9 +47,7 @@
 
       <div class="filter-actions">
         <button type="submit" class="btn-search">Filtrar</button>
-        <button type="button" class="btn-clear" (click)="onClearFilters()">
-          Limpiar
-        </button>
+        <button type="button" class="btn-clear" (click)="onClearFilters()">Limpiar</button>
       </div>
     </form>
   </search>

@@ -38,10 +38,7 @@
     }
   </label>
 
-  <button
-    type="submit"
-    [disabled]="competitionForm().submitting() || competitionForm().invalid()"
-  >
+  <button type="submit" [disabled]="competitionForm().submitting() || competitionForm().invalid()">
     @if (competitionForm().submitting()) {
       Creando...
     } @else {

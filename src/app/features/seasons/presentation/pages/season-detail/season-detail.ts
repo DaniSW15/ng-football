@@ -2,7 +2,8 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { EmptyState, ErrorMessage, PageHeader } from '@shared';
+import { AccessControlService } from '@core';
+import { EmptyState, ErrorMessage, PageHeader, ReadonlyNotice } from '@shared';
 import { EnrollTeamPayload } from '@seasons/domain/season-model';
 import { formatCalendarDate } from '@seasons/domain/season-date.utils';
 import { getSeasonStatusLabel } from '@seasons/domain/season-status.utils';
@@ -12,14 +13,25 @@ import { SeasonsStore } from '@seasons/presentation/state/seasons-store';
 @Component({
   selector: 'app-season-detail',
   standalone: true,
-  imports: [DatePipe, RouterLink, PageHeader, ErrorMessage, EmptyState, EnrollmentForm],
+  imports: [
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    ErrorMessage,
+    EmptyState,
+    EnrollmentForm,
+    ReadonlyNotice,
+  ],
   templateUrl: './season-detail.html',
   styleUrl: './season-detail.scss',
 })
 export class SeasonDetailPage implements OnInit {
   protected readonly store = inject(SeasonsStore);
+  private readonly access = inject(AccessControlService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly canWriteSeasons = computed(() => this.access.hasPermission('seasons:write'));
 
   readonly confirmingActivate = signal(false);
   private readonly seasonId = signal<string>('');
@@ -29,10 +41,7 @@ export class SeasonDetailPage implements OnInit {
     if (!season) {
       return null;
     }
-    return (
-      this.store.competitions().find((c) => c.id === season.competitionId)?.name ??
-      null
-    );
+    return this.store.competitions().find((c) => c.id === season.competitionId)?.name ?? null;
   });
 
   readonly backRoute = computed(() => {
@@ -41,7 +50,7 @@ export class SeasonDetailPage implements OnInit {
   });
 
   readonly enrollTeamHandler = (
-    payload: EnrollTeamPayload
+    payload: EnrollTeamPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     const currentId = this.seasonId();
     if (!currentId) {
@@ -54,16 +63,14 @@ export class SeasonDetailPage implements OnInit {
   };
 
   ngOnInit(): void {
-    this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const id = params.get('seasonId');
-        if (id) {
-          this.seasonId.set(id);
-          this.confirmingActivate.set(false);
-          this.store.loadSeasonDetail(id);
-        }
-      });
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('seasonId');
+      if (id) {
+        this.seasonId.set(id);
+        this.confirmingActivate.set(false);
+        this.store.loadSeasonDetail(id);
+      }
+    });
   }
 
   formatDate(isoDate: string): string {

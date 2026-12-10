@@ -32,9 +32,7 @@ export class CompetitionForm {
           competitionType: val.competitionType,
           scope: val.scope,
           countryCode:
-            val.scope === 'domestic'
-              ? val.countryCode.trim().toUpperCase() || null
-              : null,
+            val.scope === 'domestic' ? val.countryCode.trim().toUpperCase() || null : null,
         };
         this.competitionCreated.emit(payload);
         this.competitionModel.set({

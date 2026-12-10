@@ -1,6 +1,7 @@
 import { computed, inject, linkedSignal, Service, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, firstValueFrom, forkJoin, Subject, switchMap, tap } from 'rxjs';
+import { AccessControlService } from '@core/services/access-control';
 import { AuthSessionService } from '@core/services/auth-session';
 import {
   AgentMessage,
@@ -52,6 +53,7 @@ export class AgentsStore {
   private readonly setBudgetUC = inject(SetTokenBudgetUsecase);
   private readonly unlockBudgetUC = inject(UnlockTokenBudgetUsecase);
   private readonly authSession = inject(AuthSessionService);
+  private readonly accessControl = inject(AccessControlService);
 
   // --- Core Catalog & Session State ---
   readonly profiles = signal<AgentProfile[]>([]);
@@ -74,7 +76,8 @@ export class AgentsStore {
   readonly lastTurnMetrics = signal<TurnMetricsSummary | null>(null);
 
   // --- User Auth Context ---
-  readonly isAdmin = this.authSession.isAdmin;
+  readonly isAdmin = computed(() => this.accessControl.hasPermission('users:manage'));
+  readonly canExecuteAgents = computed(() => this.accessControl.hasPermission('agents:execute'));
   readonly currentUserId = computed(() => this.authSession.user()?.id ?? '');
 
   // --- Dependent Session Selection ---

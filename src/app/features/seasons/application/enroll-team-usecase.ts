@@ -7,10 +7,7 @@ import { SeasonRepository } from '@seasons/domain/season-repository';
 export class EnrollTeamUsecase {
   private readonly seasonRepository = inject(SeasonRepository);
 
-  execute(
-    seasonId: string,
-    payload: EnrollTeamPayload
-  ): Observable<Enrollment> {
+  execute(seasonId: string, payload: EnrollTeamPayload): Observable<Enrollment> {
     return this.seasonRepository.enrollTeam(seasonId, payload);
   }
 }

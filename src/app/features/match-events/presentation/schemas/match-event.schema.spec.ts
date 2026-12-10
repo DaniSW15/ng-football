@@ -2,15 +2,10 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { form } from '@angular/forms/signals';
 import { RecordMatchEventFormModel } from '@match-events/domain/match-event-model';
-import {
-  parseEventDetailJson,
-  recordMatchEventSchema,
-} from './match-event.schema';
+import { parseEventDetailJson, recordMatchEventSchema } from './match-event.schema';
 
 describe('recordMatchEventSchema', () => {
-  function createEventForm(
-    initial: Partial<RecordMatchEventFormModel> = {}
-  ) {
+  function createEventForm(initial: Partial<RecordMatchEventFormModel> = {}) {
     const model = signal<RecordMatchEventFormModel>({
       eventType: 'goal',
       minute: '67',
@@ -21,9 +16,7 @@ describe('recordMatchEventSchema', () => {
       detailJson: '',
       ...initial,
     });
-    return TestBed.runInInjectionContext(() =>
-      form(model, recordMatchEventSchema)
-    );
+    return TestBed.runInInjectionContext(() => form(model, recordMatchEventSchema));
   }
 
   it('should accept valid minute, extraMinute and optional JSON detail', () => {

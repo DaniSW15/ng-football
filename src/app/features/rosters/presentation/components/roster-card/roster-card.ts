@@ -1,18 +1,9 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { Player } from '@players/domain/player-model';
 import { getPlayerDisplayName } from '@players/domain/player-labels.utils';
-import {
-  Roster,
-  UpdateRosterPayload,
-} from '@rosters/domain/roster-model';
+import { Roster, UpdateRosterPayload } from '@rosters/domain/roster-model';
 import { formatCalendarDate } from '@rosters/domain/roster-date.utils';
 import {
   CloseRosterPeriodFormModel,
@@ -31,11 +22,13 @@ export class RosterCard {
   readonly player = input<Player | null>(null);
   readonly submitClose =
     input.required<
-      (membershipId: string, payload: UpdateRosterPayload) => Promise<{ kind: string; message: string } | void>
+      (
+        membershipId: string,
+        payload: UpdateRosterPayload,
+      ) => Promise<{ kind: string; message: string } | void>
     >();
 
-  private readonly closeFormElement =
-    viewChild<ElementRef<HTMLFormElement>>('closeFormEl');
+  private readonly closeFormElement = viewChild<ElementRef<HTMLFormElement>>('closeFormEl');
 
   readonly closing = signal(false);
   readonly closeModel = signal<CloseRosterPeriodFormModel>({
@@ -59,7 +52,7 @@ export class RosterCard {
         queueMicrotask(() => {
           const firstInvalid =
             this.closeFormElement()?.nativeElement.querySelector<HTMLElement>(
-              '[aria-invalid="true"]'
+              '[aria-invalid="true"]',
             );
           firstInvalid?.focus();
         });

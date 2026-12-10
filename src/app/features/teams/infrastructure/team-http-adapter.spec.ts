@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TeamHttpAdapter } from './team-http-adapter';
 
 describe('TeamHttpAdapter', () => {
@@ -12,11 +9,7 @@ describe('TeamHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        TeamHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [TeamHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(TeamHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -32,9 +25,7 @@ describe('TeamHttpAdapter', () => {
 
   it('should create a team via POST /teams and map DTO', () => {
     let result: unknown;
-    adapter
-      .create({ name: ' Real Madrid CF ' })
-      .subscribe((res) => (result = res));
+    adapter.create({ name: ' Real Madrid CF ' }).subscribe((res) => (result = res));
 
     const req = httpTesting.expectOne('/teams');
     expect(req.request.method).toBe('POST');
@@ -78,13 +69,9 @@ describe('TeamHttpAdapter', () => {
 
   it('should get a team by id via GET /teams/{id}', () => {
     let result: unknown;
-    adapter
-      .getById('11111111-1111-1111-1111-111111111111')
-      .subscribe((res) => (result = res));
+    adapter.getById('11111111-1111-1111-1111-111111111111').subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/teams/11111111-1111-1111-1111-111111111111'
-    );
+    const req = httpTesting.expectOne('/teams/11111111-1111-1111-1111-111111111111');
     expect(req.request.method).toBe('GET');
     req.flush({
       id: '11111111-1111-1111-1111-111111111111',
@@ -107,9 +94,7 @@ describe('TeamHttpAdapter', () => {
       })
       .subscribe((res) => (result = res));
 
-    const req = httpTesting.expectOne(
-      '/teams/11111111-1111-1111-1111-111111111111'
-    );
+    const req = httpTesting.expectOne('/teams/11111111-1111-1111-1111-111111111111');
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ name: 'Nuevo Nombre' });
 
@@ -129,9 +114,7 @@ describe('TeamHttpAdapter', () => {
   it('should delete a team via DELETE /teams/{id}', () => {
     adapter.delete('11111111-1111-1111-1111-111111111111').subscribe();
 
-    const req = httpTesting.expectOne(
-      '/teams/11111111-1111-1111-1111-111111111111'
-    );
+    const req = httpTesting.expectOne('/teams/11111111-1111-1111-1111-111111111111');
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
   });

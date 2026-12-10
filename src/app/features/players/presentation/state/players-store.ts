@@ -37,9 +37,7 @@ export class PlayersStore {
   // --- Computed ---
   readonly playerCount = computed(() => this.players().length);
   readonly isLoading = computed(() => this.loadingState() === 'loading');
-  readonly isDetailLoading = computed(
-    () => this.detailLoadingState() === 'loading'
-  );
+  readonly isDetailLoading = computed(() => this.detailLoadingState() === 'loading');
 
   clearFeedback(): void {
     this.error.set(null);
@@ -92,19 +90,17 @@ export class PlayersStore {
   }
 
   async createPlayer(
-    payload: CreatePlayerPayload
+    payload: CreatePlayerPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
       const created = await firstValueFrom(this.createPlayerUC.execute(payload));
       this.players.update((current) => [...current, created]);
-      const display =
-        created.knownName ?? `${created.firstName} ${created.lastName}`;
+      const display = created.knownName ?? `${created.firstName} ${created.lastName}`;
       this.successMessage.set(`Jugador "${display}" registrado correctamente.`);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo registrar el jugador.';
+      const message = err instanceof Error ? err.message : 'No se pudo registrar el jugador.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }
@@ -112,26 +108,20 @@ export class PlayersStore {
 
   async updatePlayer(
     id: string,
-    payload: UpdatePlayerPayload
+    payload: UpdatePlayerPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
-      const updated = await firstValueFrom(
-        this.updatePlayerUC.execute(id, payload)
-      );
-      this.players.update((current) =>
-        current.map((item) => (item.id === id ? updated : item))
-      );
+      const updated = await firstValueFrom(this.updatePlayerUC.execute(id, payload));
+      this.players.update((current) => current.map((item) => (item.id === id ? updated : item)));
       if (this.selectedPlayer()?.id === id) {
         this.selectedPlayer.set(updated);
       }
-      const display =
-        updated.knownName ?? `${updated.firstName} ${updated.lastName}`;
+      const display = updated.knownName ?? `${updated.firstName} ${updated.lastName}`;
       this.successMessage.set(`Jugador "${display}" actualizado correctamente.`);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo actualizar el jugador.';
+      const message = err instanceof Error ? err.message : 'No se pudo actualizar el jugador.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }

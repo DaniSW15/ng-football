@@ -13,7 +13,8 @@ import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ErrorMessage, PageHeader } from '@shared';
+import { AccessControlService } from '@core';
+import { ErrorMessage, focusFirstInvalidControl, PageHeader, ReadonlyNotice } from '@shared';
 import {
   FinishMatchFormModel,
   RescheduleMatchFormModel,
@@ -49,6 +50,7 @@ import { MatchTimeline } from '@match-events/presentation/components/match-timel
     FormRoot,
     PageHeader,
     ErrorMessage,
+    ReadonlyNotice,
     MatchLiveBanner,
     MatchEventForm,
     MatchTimeline,
@@ -59,25 +61,22 @@ import { MatchTimeline } from '@match-events/presentation/components/match-timel
 export class MatchDetailPage implements OnInit {
   protected readonly store = inject(MatchesStore);
   protected readonly eventsStore = inject(MatchEventsStore);
+  private readonly access = inject(AccessControlService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly canWriteMatches = computed(() => this.access.hasPermission('matches:write'));
+  readonly canWriteEvents = computed(() => this.access.hasPermission('match_events:write'));
+
   private readonly matchId = signal('');
 
-  private readonly rescheduleFormEl =
-    viewChild<ElementRef<HTMLFormElement>>('rescheduleFormEl');
-  private readonly scoreFormEl =
-    viewChild<ElementRef<HTMLFormElement>>('scoreFormEl');
-  private readonly finishFormEl =
-    viewChild<ElementRef<HTMLFormElement>>('finishFormEl');
+  private readonly rescheduleFormEl = viewChild<ElementRef<HTMLFormElement>>('rescheduleFormEl');
+  private readonly scoreFormEl = viewChild<ElementRef<HTMLFormElement>>('scoreFormEl');
+  private readonly finishFormEl = viewChild<ElementRef<HTMLFormElement>>('finishFormEl');
 
   readonly canStart = computed(() => {
     const status = this.store.selectedMatch()?.status;
-    return (
-      status === 'scheduled' ||
-      status === 'postponed' ||
-      status === 'suspended'
-    );
+    return status === 'scheduled' || status === 'postponed' || status === 'suspended';
   });
 
   readonly canReschedule = computed(() => {
@@ -85,9 +84,7 @@ export class MatchDetailPage implements OnInit {
     return status === 'scheduled' || status === 'postponed';
   });
 
-  readonly canUpdateScore = computed(
-    () => this.store.selectedMatch()?.status === 'live'
-  );
+  readonly canUpdateScore = computed(() => this.store.selectedMatch()?.status === 'live');
 
   readonly canFinish = computed(() => {
     const status = this.store.selectedMatch()?.status;
@@ -133,7 +130,7 @@ export class MatchDetailPage implements OnInit {
           matchday: dayText.length > 0 ? Number(dayText) : null,
         });
       },
-      onInvalid: () => this.focusFirstInvalid(this.rescheduleFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.rescheduleFormEl()),
     },
   });
 
@@ -146,7 +143,7 @@ export class MatchDetailPage implements OnInit {
           awayScore: Number(val.awayScore.trim()),
         });
       },
-      onInvalid: () => this.focusFirstInvalid(this.scoreFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.scoreFormEl()),
     },
   });
 
@@ -169,7 +166,7 @@ export class MatchDetailPage implements OnInit {
           awayScore: awayText.length > 0 ? Number(awayText) : null,
         });
       },
-      onInvalid: () => this.focusFirstInvalid(this.finishFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.finishFormEl()),
     },
   });
 
@@ -199,16 +196,14 @@ export class MatchDetailPage implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => this.store.applyLiveEvent(event));
 
-    this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const id = params.get('matchId');
-        if (id) {
-          this.matchId.set(id);
-          this.store.loadMatchDetail(id);
-          this.eventsStore.loadMatchEvents(id);
-        }
-      });
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('matchId');
+      if (id) {
+        this.matchId.set(id);
+        this.store.loadMatchDetail(id);
+        this.eventsStore.loadMatchEvents(id);
+      }
+    });
   }
 
   getTeamName(teamId: string): string {
@@ -225,14 +220,5 @@ export class MatchDetailPage implements OnInit {
     if (id) {
       void this.store.startMatch(id);
     }
-  }
-
-  private focusFirstInvalid(el?: ElementRef<HTMLFormElement>): void {
-    queueMicrotask(() => {
-      const firstInvalid = el?.nativeElement.querySelector<HTMLElement>(
-        '[aria-invalid="true"]'
-      );
-      firstInvalid?.focus();
-    });
   }
 }

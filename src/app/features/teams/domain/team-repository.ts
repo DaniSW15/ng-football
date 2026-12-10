@@ -1,9 +1,5 @@
 import { Observable } from 'rxjs';
-import {
-  CreateTeamPayload,
-  RenameTeamPayload,
-  Team,
-} from './team.model';
+import { CreateTeamPayload, RenameTeamPayload, Team } from './team.model';
 
 /**
  * Puerto (interfaz abstracta) — define el contrato de datos para equipos.

@@ -27,7 +27,9 @@
 
             <div class="event-players">
               @if (getPlayerName(event.playerId); as mainPlayer) {
-                <span>Jugador: <strong>{{ mainPlayer }}</strong></span>
+                <span
+                  >Jugador: <strong>{{ mainPlayer }}</strong></span
+                >
               }
               @if (getPlayerName(event.relatedPlayerId); as relPlayer) {
                 <span class="related">
@@ -45,25 +47,25 @@
               </div>
             }
 
-            <small class="timestamp">
-              Registrado: {{ event.createdAt | date: 'short' }}
-            </small>
+            <small class="timestamp"> Registrado: {{ event.createdAt | date: 'short' }} </small>
           </div>
 
-          <button
-            type="button"
-            class="btn-delete"
-            [disabled]="mutating()"
-            [attr.aria-label]="
-              'Eliminar evento ' +
-              getLabel(event.eventType) +
-              ' minuto ' +
-              formatMinute(event.minute, event.extraMinute)
-            "
-            (click)="onDelete(event.id)"
-          >
-            🗑️ Eliminar
-          </button>
+          @if (canDelete()) {
+            <button
+              type="button"
+              class="btn-delete"
+              [disabled]="mutating()"
+              [attr.aria-label]="
+                'Eliminar evento ' +
+                getLabel(event.eventType) +
+                ' minuto ' +
+                formatMinute(event.minute, event.extraMinute)
+              "
+              (click)="onDelete(event.id)"
+            >
+              🗑️ Eliminar
+            </button>
+          }
         </li>
       }
     </ol>

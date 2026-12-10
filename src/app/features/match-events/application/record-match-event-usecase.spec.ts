@@ -27,9 +27,7 @@ describe('RecordMatchEventUsecase', () => {
       detail: null,
     };
 
-    TestBed.inject(RecordMatchEventUsecase)
-      .execute('match-1', payload)
-      .subscribe();
+    TestBed.inject(RecordMatchEventUsecase).execute('match-1', payload).subscribe();
     expect(recordSpy).toHaveBeenCalledWith('match-1', payload);
   });
 });

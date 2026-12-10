@@ -17,10 +17,7 @@ import {
   PRIMARY_POSITIONS,
   UpdatePlayerPayload,
 } from '@players/domain/player-model';
-import {
-  getPositionLabel,
-  getPreferredFootLabel,
-} from '@players/domain/player-labels.utils';
+import { getPositionLabel, getPreferredFootLabel } from '@players/domain/player-labels.utils';
 import {
   playerSchema,
   toCreatePlayerPayload,
@@ -64,14 +61,16 @@ function playerToFormModel(player: Player): PlayerFormModel {
 })
 export class PlayerForm {
   readonly initialPlayer = input<Player | null>(null);
-  readonly submitCreate =
-    input<
-      ((payload: CreatePlayerPayload) => Promise<{ kind: string; message: string } | void>) | null
-    >(null);
-  readonly submitUpdate =
-    input<
-      ((id: string, payload: UpdatePlayerPayload) => Promise<{ kind: string; message: string } | void>) | null
-    >(null);
+  readonly submitCreate = input<
+    ((payload: CreatePlayerPayload) => Promise<{ kind: string; message: string } | void>) | null
+  >(null);
+  readonly submitUpdate = input<
+    | ((
+        id: string,
+        payload: UpdatePlayerPayload,
+      ) => Promise<{ kind: string; message: string } | void>)
+    | null
+  >(null);
   readonly cancelled = output<void>();
 
   readonly uid = `player-form-${++nextFormInstanceId}`;
@@ -79,8 +78,7 @@ export class PlayerForm {
   readonly feet = PREFERRED_FEET;
   readonly isEditMode = computed(() => this.initialPlayer() !== null);
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('formEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly playerModel = signal<PlayerFormModel>(emptyPlayerFormModel());
 
@@ -119,9 +117,8 @@ export class PlayerForm {
       },
       onInvalid: () => {
         queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
+          const firstInvalid =
+            this.formElement()?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
           firstInvalid?.focus();
         });
       },
@@ -131,9 +128,7 @@ export class PlayerForm {
   constructor() {
     effect(() => {
       const current = this.initialPlayer();
-      this.playerModel.set(
-        current ? playerToFormModel(current) : emptyPlayerFormModel()
-      );
+      this.playerModel.set(current ? playerToFormModel(current) : emptyPlayerFormModel());
     });
   }
 

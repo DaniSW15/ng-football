@@ -74,7 +74,7 @@ describe('StatisticsPage', () => {
                     createdAt: '2026-01-01T00:00:00Z',
                   },
                 ],
-              ])
+              ]),
             ),
             isLoading: signal(false),
             isTeamStatsLoading: signal(false),
@@ -97,9 +97,7 @@ describe('StatisticsPage', () => {
   it('should load reference data on init and trigger refresh when button is clicked', () => {
     expect(loadSpy).toHaveBeenCalledTimes(1);
 
-    const refreshBtn = fixture.nativeElement.querySelector(
-      '.btn-refresh'
-    ) as HTMLButtonElement;
+    const refreshBtn = fixture.nativeElement.querySelector('.btn-refresh') as HTMLButtonElement;
     refreshBtn.click();
     expect(refreshSpy).toHaveBeenCalledTimes(1);
   });

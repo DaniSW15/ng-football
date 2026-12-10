@@ -1,14 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injector } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  catchError,
-  finalize,
-  shareReplay,
-  switchMap,
-  tap,
-  throwError,
-} from 'rxjs';
+import { catchError, finalize, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { AuthRepository } from '@auth/domain/auth-repository';
 import { AuthSessionService } from '../services/auth-session';
 
@@ -33,9 +26,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = session.accessToken();
 
   const authReq =
-    !isPublicAuth && token
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+    !isPublicAuth && token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
   return next(authReq).pipe(
     catchError((error: unknown) => {
@@ -62,7 +53,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           shareReplay(1),
           finalize(() => {
             session.refreshInFlight$ = null;
-          })
+          }),
         );
       }
 
@@ -79,8 +70,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           session.clearSession();
           void router.navigate(['/auth/login']);
           return throwError(() => refreshError);
-        })
+        }),
       );
-    })
+    }),
   );
 };

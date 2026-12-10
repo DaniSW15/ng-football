@@ -74,7 +74,7 @@ describe('PlayersStore', () => {
 
   it('should return serverError when updatePlayer fails', async () => {
     updateSpy.mockReturnValueOnce(
-      throwError(() => new Error('No tienes permiso para realizar esta acción.'))
+      throwError(() => new Error('No tienes permiso para realizar esta acción.')),
     );
 
     const result = await store.updatePlayer(mockPlayer.id, {

@@ -1,12 +1,13 @@
 <div class="container">
-  <app-page-header
-    title="🏆 Competiciones"
-    subtitle="Gestión de ligas, copas y torneos"
-  >
+  <app-page-header title="🏆 Competiciones" subtitle="Gestión de ligas, copas y torneos">
     <span class="badge">{{ store.competitionCount() }} competiciones</span>
   </app-page-header>
 
-  <app-competition-form (competitionCreated)="onCompetitionCreated($event)" />
+  @if (canWriteCompetitions()) {
+    <app-competition-form (competitionCreated)="onCompetitionCreated($event)" />
+  } @else {
+    <app-readonly-notice permission="competitions:write" />
+  }
 
   @if (store.error(); as error) {
     <app-error-message [message]="error" />
@@ -18,10 +19,7 @@
 
   <div class="competitions-grid">
     @for (competition of store.competitions(); track competition.id) {
-      <app-competition-card
-        [competition]="competition"
-        (delete)="onDeleteCompetition($event)"
-      />
+      <app-competition-card [competition]="competition" (delete)="onDeleteCompetition($event)" />
     } @empty {
       @if (!store.isLoading()) {
         <app-empty-state

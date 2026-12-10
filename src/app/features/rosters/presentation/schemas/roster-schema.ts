@@ -1,15 +1,11 @@
 import { required, schema, validate } from '@angular/forms/signals';
+import { applyIntegerRangeRule } from '@shared';
 import {
   CloseRosterFormModel,
   CreateRosterFormModel,
   CreateRosterPayload,
 } from '@rosters/domain/roster-model';
-import {
-  ISO_DATE_PATTERN,
-  isValidCalendarDate,
-} from '@rosters/domain/roster-date.utils';
-
-const INTEGER_PATTERN = /^\d+$/;
+import { ISO_DATE_PATTERN, isValidCalendarDate } from '@rosters/domain/roster-date.utils';
 
 /**
  * Esquema Signal Forms para registrar un jugador en plantilla (POST /rosters).
@@ -53,25 +49,11 @@ export const createRosterSchema = schema<CreateRosterFormModel>((roster) => {
     return undefined;
   });
 
-  validate(roster.shirtNumber, ({ value }) => {
-    const raw = value().trim();
-    if (!raw) {
-      return undefined;
-    }
-    if (!INTEGER_PATTERN.test(raw)) {
-      return {
-        kind: 'integer',
-        message: 'Ingresa un número de dorsal entero',
-      };
-    }
-    const num = Number(raw);
-    if (num < 1 || num > 99) {
-      return {
-        kind: 'range',
-        message: 'El dorsal debe estar entre 1 y 99',
-      };
-    }
-    return undefined;
+  applyIntegerRangeRule(roster.shirtNumber, {
+    min: 1,
+    max: 99,
+    integerMessage: 'Ingresa un número de dorsal entero',
+    rangeMessage: 'El dorsal debe estar entre 1 y 99',
   });
 });
 
@@ -109,7 +91,7 @@ export const closeRosterSchema = schema<CloseRosterPeriodFormModel>((form) => {
 export function toCreateRosterPayload(
   model: CreateRosterFormModel,
   teamId: string,
-  seasonId: string
+  seasonId: string,
 ): CreateRosterPayload {
   const end = model.endDate.trim();
   const shirt = model.shirtNumber.trim();

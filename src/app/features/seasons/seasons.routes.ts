@@ -9,16 +9,14 @@ export const SEASONS_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import(
-            '@seasons/presentation/pages/season-list/season-list'
-          ).then((m) => m.SeasonList),
+          import('@seasons/presentation/pages/season-list/season-list').then((m) => m.SeasonList),
       },
       {
         path: ':seasonId',
         loadComponent: () =>
-          import(
-            '@seasons/presentation/pages/season-detail/season-detail'
-          ).then((m) => m.SeasonDetailPage),
+          import('@seasons/presentation/pages/season-detail/season-detail').then(
+            (m) => m.SeasonDetailPage,
+          ),
       },
     ],
   },

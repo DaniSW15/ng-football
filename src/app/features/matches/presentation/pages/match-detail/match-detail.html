@@ -17,9 +17,7 @@
 
   @if (store.selectedMatch(); as match) {
     <app-page-header
-      [title]="
-        '⚽ ' + getTeamName(match.homeTeamId) + ' vs ' + getTeamName(match.awayTeamId)
-      "
+      [title]="'⚽ ' + getTeamName(match.homeTeamId) + ' vs ' + getTeamName(match.awayTeamId)"
       [subtitle]="
         (match.matchday !== null ? 'Jornada ' + match.matchday + ' · ' : '') +
         (match.kickoffAt | date: 'medium')
@@ -54,12 +52,16 @@
       (reconnectRequested)="eventsStore.reconnectLive()"
     />
 
-    @if (canStart()) {
+    @if (!canWriteMatches()) {
+      <app-readonly-notice permission="matches:write" />
+    }
+
+    @if (canWriteMatches() && canStart()) {
       <section class="action-card">
         <h2>Iniciar Partido</h2>
         <p>
-          Cambia el estado a <strong>En vivo (live)</strong> con marcador inicial
-          0 - 0 y emite evento en tiempo real.
+          Cambia el estado a <strong>En vivo (live)</strong> con marcador inicial 0 - 0 y emite
+          evento en tiempo real.
         </p>
         <button
           type="button"
@@ -73,7 +75,7 @@
     }
 
     <div class="actions-grid">
-      @if (canReschedule()) {
+      @if (canWriteMatches() && canReschedule()) {
         <section class="action-card" aria-labelledby="reschedule-heading">
           <h2 id="reschedule-heading">Reprogramar Partido</h2>
           <form
@@ -90,8 +92,7 @@
                 Se enviará en formato UTC ISO 8601
               </span>
               @let rkInvalid =
-                rescheduleForm.kickoffAt().invalid() &&
-                rescheduleForm.kickoffAt().touched();
+                rescheduleForm.kickoffAt().invalid() && rescheduleForm.kickoffAt().touched();
               <input
                 id="reschedule-kickoff"
                 type="datetime-local"
@@ -113,12 +114,9 @@
 
             <div class="field">
               <label for="reschedule-matchday">Jornada (opcional)</label>
-              <span id="reschedule-day-hint" class="hint">
-                Entero mayor que 0
-              </span>
+              <span id="reschedule-day-hint" class="hint"> Entero mayor que 0 </span>
               @let rdInvalid =
-                rescheduleForm.matchday().invalid() &&
-                rescheduleForm.matchday().touched();
+                rescheduleForm.matchday().invalid() && rescheduleForm.matchday().touched();
               <input
                 id="reschedule-matchday"
                 type="text"
@@ -126,9 +124,7 @@
                 [formField]="rescheduleForm.matchday"
                 [attr.aria-invalid]="rdInvalid ? 'true' : 'false'"
                 [attr.aria-describedby]="
-                  rdInvalid
-                    ? 'reschedule-day-hint reschedule-day-error'
-                    : 'reschedule-day-hint'
+                  rdInvalid ? 'reschedule-day-hint reschedule-day-error' : 'reschedule-day-hint'
                 "
               />
               @if (rdInvalid) {
@@ -140,34 +136,23 @@
             </div>
 
             <button type="submit" [disabled]="rescheduleForm().submitting()">
-              {{
-                rescheduleForm().submitting()
-                  ? 'Reprogramando...'
-                  : 'Guardar programación'
-              }}
+              {{ rescheduleForm().submitting() ? 'Reprogramando...' : 'Guardar programación' }}
             </button>
           </form>
         </section>
       }
 
-      @if (canUpdateScore()) {
+      @if (canWriteMatches() && canUpdateScore()) {
         <section class="action-card" aria-labelledby="live-score-heading">
           <h2 id="live-score-heading">Actualizar Marcador en Vivo</h2>
-          <form
-            #scoreFormEl
-            [formRoot]="scoreForm"
-            aria-labelledby="live-score-heading"
-            novalidate
-          >
+          <form #scoreFormEl [formRoot]="scoreForm" aria-labelledby="live-score-heading" novalidate>
             <div class="score-inputs">
               <div class="field">
                 <label for="live-home-score">
                   {{ getTeamName(match.homeTeamId) }} <span aria-hidden="true">*</span>
                 </label>
                 <span id="live-home-hint" class="hint">Entero ≥ 0</span>
-                @let lhInvalid =
-                  scoreForm.homeScore().invalid() &&
-                  scoreForm.homeScore().touched();
+                @let lhInvalid = scoreForm.homeScore().invalid() && scoreForm.homeScore().touched();
                 <input
                   id="live-home-score"
                   type="text"
@@ -175,9 +160,7 @@
                   [formField]="scoreForm.homeScore"
                   [attr.aria-invalid]="lhInvalid ? 'true' : 'false'"
                   [attr.aria-describedby]="
-                    lhInvalid
-                      ? 'live-home-hint live-home-error'
-                      : 'live-home-hint'
+                    lhInvalid ? 'live-home-hint live-home-error' : 'live-home-hint'
                   "
                 />
                 @if (lhInvalid) {
@@ -193,9 +176,7 @@
                   {{ getTeamName(match.awayTeamId) }} <span aria-hidden="true">*</span>
                 </label>
                 <span id="live-away-hint" class="hint">Entero ≥ 0</span>
-                @let laInvalid =
-                  scoreForm.awayScore().invalid() &&
-                  scoreForm.awayScore().touched();
+                @let laInvalid = scoreForm.awayScore().invalid() && scoreForm.awayScore().touched();
                 <input
                   id="live-away-score"
                   type="text"
@@ -203,9 +184,7 @@
                   [formField]="scoreForm.awayScore"
                   [attr.aria-invalid]="laInvalid ? 'true' : 'false'"
                   [attr.aria-describedby]="
-                    laInvalid
-                      ? 'live-away-hint live-away-error'
-                      : 'live-away-hint'
+                    laInvalid ? 'live-away-hint live-away-error' : 'live-away-hint'
                   "
                 />
                 @if (laInvalid) {
@@ -218,17 +197,13 @@
             </div>
 
             <button type="submit" [disabled]="scoreForm().submitting()">
-              {{
-                scoreForm().submitting()
-                  ? 'Actualizando...'
-                  : 'Actualizar marcador'
-              }}
+              {{ scoreForm().submitting() ? 'Actualizando...' : 'Actualizar marcador' }}
             </button>
           </form>
         </section>
       }
 
-      @if (canFinish()) {
+      @if (canWriteMatches() && canFinish()) {
         <section class="action-card" aria-labelledby="finish-match-heading">
           <h2 id="finish-match-heading">Finalizar Partido</h2>
           <form
@@ -241,8 +216,8 @@
               @if (match.score === null) {
                 Como el partido aún no tiene marcador, indica ambos goles finales.
               } @else {
-                Opcional: confirma el marcador final o deja ambos vacíos para
-                mantener el marcador actual.
+                Opcional: confirma el marcador final o deja ambos vacíos para mantener el marcador
+                actual.
               }
             </p>
             <div class="score-inputs">
@@ -250,8 +225,7 @@
                 <label for="finish-home-score">Goles local</label>
                 <span id="finish-home-hint" class="hint">Entero ≥ 0</span>
                 @let fhInvalid =
-                  finishForm.homeScore().invalid() &&
-                  finishForm.homeScore().touched();
+                  finishForm.homeScore().invalid() && finishForm.homeScore().touched();
                 <input
                   id="finish-home-score"
                   type="text"
@@ -259,9 +233,7 @@
                   [formField]="finishForm.homeScore"
                   [attr.aria-invalid]="fhInvalid ? 'true' : 'false'"
                   [attr.aria-describedby]="
-                    fhInvalid
-                      ? 'finish-home-hint finish-home-error'
-                      : 'finish-home-hint'
+                    fhInvalid ? 'finish-home-hint finish-home-error' : 'finish-home-hint'
                   "
                 />
                 @if (fhInvalid) {
@@ -276,8 +248,7 @@
                 <label for="finish-away-score">Goles visitante</label>
                 <span id="finish-away-hint" class="hint">Entero ≥ 0</span>
                 @let faInvalid =
-                  finishForm.awayScore().invalid() &&
-                  finishForm.awayScore().touched();
+                  finishForm.awayScore().invalid() && finishForm.awayScore().touched();
                 <input
                   id="finish-away-score"
                   type="text"
@@ -285,9 +256,7 @@
                   [formField]="finishForm.awayScore"
                   [attr.aria-invalid]="faInvalid ? 'true' : 'false'"
                   [attr.aria-describedby]="
-                    faInvalid
-                      ? 'finish-away-hint finish-away-error'
-                      : 'finish-away-hint'
+                    faInvalid ? 'finish-away-hint finish-away-error' : 'finish-away-hint'
                   "
                 />
                 @if (faInvalid) {
@@ -299,16 +268,8 @@
               </div>
             </div>
 
-            <button
-              type="submit"
-              class="btn-finish"
-              [disabled]="finishForm().submitting()"
-            >
-              {{
-                finishForm().submitting()
-                  ? 'Finalizando...'
-                  : '🏁 Finalizar partido'
-              }}
+            <button type="submit" class="btn-finish" [disabled]="finishForm().submitting()">
+              {{ finishForm().submitting() ? 'Finalizando...' : '🏁 Finalizar partido' }}
             </button>
           </form>
         </section>
@@ -325,11 +286,15 @@
       }
 
       <div class="events-grid">
-        <app-match-event-form
-          [teamOptions]="matchTeamOptions()"
-          [players]="eventsStore.players()"
-          [submitRecord]="submitRecordEvent"
-        />
+        @if (canWriteEvents()) {
+          <app-match-event-form
+            [teamOptions]="matchTeamOptions()"
+            [players]="eventsStore.players()"
+            [submitRecord]="submitRecordEvent"
+          />
+        } @else {
+          <app-readonly-notice permission="match_events:write" />
+        }
 
         <app-match-timeline
           [events]="eventsStore.events()"
@@ -337,6 +302,7 @@
           [playerById]="eventsStore.playerById()"
           [loading]="eventsStore.isLoading()"
           [mutating]="eventsStore.mutating()"
+          [canDelete]="canWriteEvents()"
           (deleteEvent)="eventsStore.deleteEvent($event)"
         />
       </div>

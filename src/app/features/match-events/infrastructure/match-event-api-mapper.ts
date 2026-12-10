@@ -26,9 +26,7 @@ export class MatchEventApiMapper {
     };
   }
 
-  static toRecordDto(
-    payload: RecordMatchEventPayload
-  ): RecordMatchEventRequestDto {
+  static toRecordDto(payload: RecordMatchEventPayload): RecordMatchEventRequestDto {
     return {
       event_type: payload.eventType,
       minute: payload.minute,

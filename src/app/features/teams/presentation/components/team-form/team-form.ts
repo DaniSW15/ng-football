@@ -1,11 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { CreateTeamPayload } from '@teams/domain/team.model';
 import { teamSchema } from '@teams/presentation/schemas/team.schema';
@@ -98,14 +91,12 @@ import { teamSchema } from '@teams/presentation/schemas/team.schema';
   ],
 })
 export class TeamForm {
-  readonly submitTeam =
-    input<
-      ((payload: CreateTeamPayload) => Promise<{ kind: string; message: string } | void>) | null
-    >(null);
+  readonly submitTeam = input<
+    ((payload: CreateTeamPayload) => Promise<{ kind: string; message: string } | void>) | null
+  >(null);
   readonly teamCreated = output<CreateTeamPayload>();
 
-  private readonly formElement =
-    viewChild<ElementRef<HTMLFormElement>>('formEl');
+  private readonly formElement = viewChild<ElementRef<HTMLFormElement>>('formEl');
 
   readonly teamModel = signal<CreateTeamPayload>({
     name: '',
@@ -135,9 +126,8 @@ export class TeamForm {
       },
       onInvalid: () => {
         queueMicrotask(() => {
-          const firstInvalid = this.formElement()?.nativeElement.querySelector<
-            HTMLElement
-          >('[aria-invalid="true"]');
+          const firstInvalid =
+            this.formElement()?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
           firstInvalid?.focus();
         });
       },

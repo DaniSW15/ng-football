@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RosterHttpAdapter } from './roster-http-adapter';
 
 describe('RosterHttpAdapter', () => {
@@ -23,11 +20,7 @@ describe('RosterHttpAdapter', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        RosterHttpAdapter,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [RosterHttpAdapter, provideHttpClient(), provideHttpClientTesting()],
     });
     adapter = TestBed.inject(RosterHttpAdapter);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -80,14 +73,12 @@ describe('RosterHttpAdapter', () => {
 
   it('should get team roster via GET /teams/{teamId}/roster with required season_id param', () => {
     let result: unknown;
-    adapter
-      .getByTeamId(sampleDto.team_id, sampleDto.season_id)
-      .subscribe((res) => (result = res));
+    adapter.getByTeamId(sampleDto.team_id, sampleDto.season_id).subscribe((res) => (result = res));
 
     const req = httpTesting.expectOne(
       (r) =>
         r.url === `/teams/${sampleDto.team_id}/roster` &&
-        r.params.get('season_id') === sampleDto.season_id
+        r.params.get('season_id') === sampleDto.season_id,
     );
     expect(req.request.method).toBe('GET');
     req.flush([sampleDto]);
@@ -108,9 +99,7 @@ describe('RosterHttpAdapter', () => {
 
   it('should close membership via PATCH /rosters/{membershipId}/close', () => {
     let result: unknown;
-    adapter
-      .update(sampleDto.id, { endDate: '2026-06-30' })
-      .subscribe((res) => (result = res));
+    adapter.update(sampleDto.id, { endDate: '2026-06-30' }).subscribe((res) => (result = res));
 
     const req = httpTesting.expectOne(`/rosters/${sampleDto.id}/close`);
     expect(req.request.method).toBe('PATCH');

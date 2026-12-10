@@ -3,22 +3,12 @@
     {{ isEditMode() ? 'Editar Jugador' : 'Registrar Jugador' }}
   </h2>
 
-  <form
-    #formEl
-    [formRoot]="playerForm"
-    [attr.aria-labelledby]="uid + '-heading'"
-    novalidate
-  >
+  <form #formEl [formRoot]="playerForm" [attr.aria-labelledby]="uid + '-heading'" novalidate>
     <div class="two-col">
       <div class="field">
-        <label [for]="uid + '-first-name'">
-          Nombre <span aria-hidden="true">*</span>
-        </label>
-        <span [id]="uid + '-first-name-hint'" class="hint">
-          1 a 60 caracteres
-        </span>
-        @let firstInvalid =
-          playerForm.firstName().invalid() && playerForm.firstName().touched();
+        <label [for]="uid + '-first-name'"> Nombre <span aria-hidden="true">*</span> </label>
+        <span [id]="uid + '-first-name-hint'" class="hint"> 1 a 60 caracteres </span>
+        @let firstInvalid = playerForm.firstName().invalid() && playerForm.firstName().touched();
         <input
           [id]="uid + '-first-name'"
           type="text"
@@ -41,14 +31,9 @@
       </div>
 
       <div class="field">
-        <label [for]="uid + '-last-name'">
-          Apellidos <span aria-hidden="true">*</span>
-        </label>
-        <span [id]="uid + '-last-name-hint'" class="hint">
-          1 a 60 caracteres
-        </span>
-        @let lastInvalid =
-          playerForm.lastName().invalid() && playerForm.lastName().touched();
+        <label [for]="uid + '-last-name'"> Apellidos <span aria-hidden="true">*</span> </label>
+        <span [id]="uid + '-last-name-hint'" class="hint"> 1 a 60 caracteres </span>
+        @let lastInvalid = playerForm.lastName().invalid() && playerForm.lastName().touched();
         <input
           [id]="uid + '-last-name'"
           type="text"
@@ -72,9 +57,7 @@
     </div>
 
     <fieldset class="radio-group">
-      <legend>
-        Posición principal <span aria-hidden="true">*</span>
-      </legend>
+      <legend>Posición principal <span aria-hidden="true">*</span></legend>
       <div class="radio-options">
         @for (pos of positions; track pos) {
           <div class="radio-item">
@@ -95,11 +78,8 @@
     <div class="two-col">
       <div class="field">
         <label [for]="uid + '-known-name'">Nombre deportivo / Apodo</label>
-        <span [id]="uid + '-known-name-hint'" class="hint">
-          Opcional, máximo 60 caracteres
-        </span>
-        @let knownInvalid =
-          playerForm.knownName().invalid() && playerForm.knownName().touched();
+        <span [id]="uid + '-known-name-hint'" class="hint"> Opcional, máximo 60 caracteres </span>
+        @let knownInvalid = playerForm.knownName().invalid() && playerForm.knownName().touched();
         <input
           [id]="uid + '-known-name'"
           type="text"
@@ -127,8 +107,7 @@
           <span [id]="uid + '-birth-date-hint'" class="hint">
             Opcional (YYYY-MM-DD, no futura, máx. 100 años)
           </span>
-          @let birthInvalid =
-            playerForm.birthDate().invalid() && playerForm.birthDate().touched();
+          @let birthInvalid = playerForm.birthDate().invalid() && playerForm.birthDate().touched();
           <input
             [id]="uid + '-birth-date'"
             type="date"
@@ -158,8 +137,7 @@
           Opcional, 2 letras (ej. BR, ES, AR)
         </span>
         @let natInvalid =
-          playerForm.nationalityCode().invalid() &&
-          playerForm.nationalityCode().touched();
+          playerForm.nationalityCode().invalid() && playerForm.nationalityCode().touched();
         <input
           [id]="uid + '-nationality'"
           type="text"
@@ -185,11 +163,8 @@
 
       <div class="field">
         <label [for]="uid + '-height'">Estatura (cm)</label>
-        <span [id]="uid + '-height-hint'" class="hint">
-          Opcional, entero entre 120 y 230 cm
-        </span>
-        @let heightInvalid =
-          playerForm.heightCm().invalid() && playerForm.heightCm().touched();
+        <span [id]="uid + '-height-hint'" class="hint"> Opcional, entero entre 120 y 230 cm </span>
+        @let heightInvalid = playerForm.heightCm().invalid() && playerForm.heightCm().touched();
         <input
           [id]="uid + '-height'"
           type="text"
@@ -198,9 +173,7 @@
           placeholder="Ej: 176"
           [attr.aria-invalid]="heightInvalid ? 'true' : 'false'"
           [attr.aria-describedby]="
-            heightInvalid
-              ? uid + '-height-hint ' + uid + '-height-error'
-              : uid + '-height-hint'
+            heightInvalid ? uid + '-height-hint ' + uid + '-height-error' : uid + '-height-hint'
           "
         />
         @if (heightInvalid) {

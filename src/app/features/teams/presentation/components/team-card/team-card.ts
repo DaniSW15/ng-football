@@ -1,11 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { RenameTeamPayload, Team } from '@teams/domain/team.model';
@@ -18,21 +11,13 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
   template: `
     <article class="team-card">
       @if (editing()) {
-        <form
-          #renameFormEl
-          [formRoot]="renameForm"
-          class="rename-form"
-          novalidate
-        >
+        <form #renameFormEl [formRoot]="renameForm" class="rename-form" novalidate>
           <div class="field">
             <label [for]="'rename-team-' + team().id">
               Nuevo nombre <span aria-hidden="true">*</span>
             </label>
-            <span [id]="'rename-hint-' + team().id" class="hint">
-              Entre 1 y 100 caracteres
-            </span>
-            @let renameInvalid =
-              renameForm.name().invalid() && renameForm.name().touched();
+            <span [id]="'rename-hint-' + team().id" class="hint"> Entre 1 y 100 caracteres </span>
+            @let renameInvalid = renameForm.name().invalid() && renameForm.name().touched();
             <input
               [id]="'rename-team-' + team().id"
               type="text"
@@ -52,11 +37,7 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
             }
           </div>
           <div class="action-row">
-            <button
-              type="submit"
-              class="btn-save"
-              [disabled]="renameForm().submitting()"
-            >
+            <button type="submit" class="btn-save" [disabled]="renameForm().submitting()">
               {{ renameForm().submitting() ? 'Guardando...' : 'Guardar' }}
             </button>
             <button
@@ -76,9 +57,7 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
         <p class="meta">🕒 Creado: {{ team().createdAt | date: 'short' }}</p>
 
         <div class="action-row">
-          <button type="button" class="btn-rename" (click)="startEdit()">
-            ✏️ Renombrar
-          </button>
+          <button type="button" class="btn-rename" (click)="startEdit()">✏️ Renombrar</button>
 
           @if (confirmingDelete()) {
             <button
@@ -232,14 +211,16 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
 export class TeamCard {
   readonly team = input.required<Team>();
   readonly deleting = input(false);
-  readonly submitRename =
-    input<
-      ((id: string, payload: RenameTeamPayload) => Promise<{ kind: string; message: string } | void>) | null
-    >(null);
+  readonly submitRename = input<
+    | ((
+        id: string,
+        payload: RenameTeamPayload,
+      ) => Promise<{ kind: string; message: string } | void>)
+    | null
+  >(null);
   readonly delete = output<string>();
 
-  private readonly renameFormElement =
-    viewChild<ElementRef<HTMLFormElement>>('renameFormEl');
+  private readonly renameFormElement = viewChild<ElementRef<HTMLFormElement>>('renameFormEl');
 
   readonly editing = signal(false);
   readonly confirmingDelete = signal(false);
@@ -266,7 +247,7 @@ export class TeamCard {
         queueMicrotask(() => {
           const firstInvalid =
             this.renameFormElement()?.nativeElement.querySelector<HTMLElement>(
-              '[aria-invalid="true"]'
+              '[aria-invalid="true"]',
             );
           firstInvalid?.focus();
         });

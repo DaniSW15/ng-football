@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { focusFirstInvalidControl } from '@shared';
 import {
   SetTokenBudgetFormModel,
   SetTokenBudgetPayload,
@@ -65,7 +66,7 @@ export class FinopsBudgetPanel {
           maxBudgetTokens: Number(val.maxBudgetTokens.trim()),
         });
       },
-      onInvalid: () => this.focusFirstInvalid(this.setFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.setFormEl()),
     },
   });
 
@@ -74,7 +75,7 @@ export class FinopsBudgetPanel {
       action: async (field) => {
         return this.submitUnlockBudget()(field().value().userId.trim());
       },
-      onInvalid: () => this.focusFirstInvalid(this.unlockFormEl()),
+      onInvalid: () => focusFirstInvalidControl(this.unlockFormEl()),
     },
   });
 
@@ -85,12 +86,5 @@ export class FinopsBudgetPanel {
     }
     this.setBudgetModel.update((m) => ({ ...m, userId: id }));
     this.unlockBudgetModel.set({ userId: id });
-  }
-
-  private focusFirstInvalid(el?: ElementRef<HTMLFormElement>): void {
-    queueMicrotask(() => {
-      const firstInvalid = el?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
-      firstInvalid?.focus();
-    });
   }
 }

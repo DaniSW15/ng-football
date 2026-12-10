@@ -24,9 +24,7 @@ export type LoadingState = 'idle' | 'loading' | 'loaded' | 'error';
  */
 @Service({ autoProvided: false })
 export class SeasonsStore {
-  private readonly getSeasonsByCompetitionUC = inject(
-    GetSeasonsByCompetitionUsecase
-  );
+  private readonly getSeasonsByCompetitionUC = inject(GetSeasonsByCompetitionUsecase);
   private readonly getSeasonUC = inject(GetSeasonUsecase);
   private readonly createSeasonUC = inject(CreateSeasonUsecase);
   private readonly activateSeasonUC = inject(ActivateSeasonUsecase);
@@ -52,19 +50,13 @@ export class SeasonsStore {
   readonly seasonCount = computed(() => this.seasons().length);
   readonly enrollmentCount = computed(() => this.enrollments().length);
   readonly isLoading = computed(() => this.loadingState() === 'loading');
-  readonly isDetailLoading = computed(
-    () => this.detailLoadingState() === 'loading'
-  );
+  readonly isDetailLoading = computed(() => this.detailLoadingState() === 'loading');
   readonly selectedCompetition = computed(() => {
     const id = this.selectedCompetitionId();
     return this.competitions().find((c) => c.id === id) ?? null;
   });
-  readonly teamById = computed(
-    () => new Map(this.teams().map((team) => [team.id, team]))
-  );
-  readonly enrolledTeamIds = computed(
-    () => new Set(this.enrollments().map((item) => item.teamId))
-  );
+  readonly teamById = computed(() => new Map(this.teams().map((team) => [team.id, team])));
+  readonly enrolledTeamIds = computed(() => new Set(this.enrollments().map((item) => item.teamId)));
 
   clearFeedback(): void {
     this.error.set(null);
@@ -79,10 +71,7 @@ export class SeasonsStore {
         this.competitions.set(competitions);
 
         const targetId =
-          preferredCompetitionId ??
-          this.selectedCompetitionId() ??
-          competitions[0]?.id ??
-          null;
+          preferredCompetitionId ?? this.selectedCompetitionId() ?? competitions[0]?.id ?? null;
 
         if (targetId) {
           this.loadSeasonsByCompetition(targetId);
@@ -139,19 +128,16 @@ export class SeasonsStore {
 
   async createSeason(
     competitionId: string,
-    payload: CreateSeasonPayload
+    payload: CreateSeasonPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
-      const created = await firstValueFrom(
-        this.createSeasonUC.execute(competitionId, payload)
-      );
+      const created = await firstValueFrom(this.createSeasonUC.execute(competitionId, payload));
       this.seasons.update((current) => [...current, created]);
       this.successMessage.set(`Temporada "${created.name}" creada en borrador.`);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo crear la temporada.';
+      const message = err instanceof Error ? err.message : 'No se pudo crear la temporada.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }
@@ -164,15 +150,13 @@ export class SeasonsStore {
     this.activateSeasonUC.execute(seasonId).subscribe({
       next: (updated) => {
         this.seasons.update((current) =>
-          current.map((item) => (item.id === seasonId ? updated : item))
+          current.map((item) => (item.id === seasonId ? updated : item)),
         );
         if (this.selectedSeason()?.id === seasonId) {
           this.selectedSeason.set(updated);
         }
         this.activatingSeasonId.set(null);
-        this.successMessage.set(
-          `Temporada "${updated.name}" activada correctamente.`
-        );
+        this.successMessage.set(`Temporada "${updated.name}" activada correctamente.`);
       },
       error: (err) => {
         this.activatingSeasonId.set(null);
@@ -217,19 +201,16 @@ export class SeasonsStore {
 
   async enrollTeam(
     seasonId: string,
-    payload: EnrollTeamPayload
+    payload: EnrollTeamPayload,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
-      const enrollment = await firstValueFrom(
-        this.enrollTeamUC.execute(seasonId, payload)
-      );
+      const enrollment = await firstValueFrom(this.enrollTeamUC.execute(seasonId, payload));
       this.enrollments.update((current) => [...current, enrollment]);
       this.successMessage.set('Equipo inscrito en la temporada correctamente.');
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo inscribir el equipo.';
+      const message = err instanceof Error ? err.message : 'No se pudo inscribir el equipo.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }

@@ -17,8 +17,7 @@ export class LoginPage implements OnInit {
   protected readonly store = inject(AuthStore);
   private readonly route = inject(ActivatedRoute);
 
-  private readonly returnUrl =
-    this.route.snapshot.queryParamMap.get('returnUrl') ?? '/teams';
+  private readonly returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/teams';
 
   readonly loginModel = signal<LoginPayload>({
     email: '',

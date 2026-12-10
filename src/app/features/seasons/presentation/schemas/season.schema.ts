@@ -1,19 +1,6 @@
-import {
-  maxLength,
-  minLength,
-  pattern,
-  required,
-  schema,
-  validate,
-} from '@angular/forms/signals';
-import {
-  CreateSeasonFormModel,
-  EnrollTeamFormModel,
-} from '@seasons/domain/season-model';
-import {
-  ISO_DATE_PATTERN,
-  isValidCalendarDate,
-} from '@seasons/domain/season-date.utils';
+import { maxLength, minLength, pattern, required, schema, validate } from '@angular/forms/signals';
+import { CreateSeasonFormModel, EnrollTeamFormModel } from '@seasons/domain/season-model';
+import { ISO_DATE_PATTERN, isValidCalendarDate } from '@seasons/domain/season-date.utils';
 
 /**
  * Esquema Signal Forms para crear una temporada (POST /competitions/{id}/seasons).

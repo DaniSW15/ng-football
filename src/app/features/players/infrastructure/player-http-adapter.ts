@@ -35,22 +35,15 @@ export class PlayerHttpAdapter extends PlayerRepository {
   }
 
   override getById(id: string): Observable<Player> {
-    return this.http
-      .get<PlayerResponseDto>(`/players/${id}`)
-      .pipe(map(PlayerApiMapper.toDomain));
+    return this.http.get<PlayerResponseDto>(`/players/${id}`).pipe(map(PlayerApiMapper.toDomain));
   }
 
   override create(payload: CreatePlayerPayload): Observable<Player> {
     const dto = PlayerApiMapper.toCreateDto(payload);
-    return this.http
-      .post<PlayerResponseDto>('/players', dto)
-      .pipe(map(PlayerApiMapper.toDomain));
+    return this.http.post<PlayerResponseDto>('/players', dto).pipe(map(PlayerApiMapper.toDomain));
   }
 
-  override update(
-    id: string,
-    payload: UpdatePlayerPayload
-  ): Observable<Player> {
+  override update(id: string, payload: UpdatePlayerPayload): Observable<Player> {
     const dto = PlayerApiMapper.toUpdateDto(payload);
     return this.http
       .patch<PlayerResponseDto>(`/players/${id}`, dto)

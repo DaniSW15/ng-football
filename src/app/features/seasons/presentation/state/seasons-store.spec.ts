@@ -132,7 +132,7 @@ describe('SeasonsStore', () => {
 
   it('should return serverError when enrollTeam fails', async () => {
     enrollSpy.mockReturnValueOnce(
-      throwError(() => new Error('El equipo ya se encuentra inscrito.'))
+      throwError(() => new Error('El equipo ya se encuentra inscrito.')),
     );
 
     const result = await store.enrollTeam(mockSeason.id, {

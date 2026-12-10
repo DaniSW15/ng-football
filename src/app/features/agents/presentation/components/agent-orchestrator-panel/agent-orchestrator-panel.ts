@@ -1,5 +1,6 @@
 import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+import { focusFirstInvalidControl, ReadonlyNotice } from '@shared';
 import {
   AGENT_CODES,
   AgentCode,
@@ -13,11 +14,12 @@ import { orchestrateSchema } from '@agents/presentation/schemas/agent.schema';
 @Component({
   selector: 'app-agent-orchestrator-panel',
   standalone: true,
-  imports: [FormField, FormRoot],
+  imports: [FormField, FormRoot, ReadonlyNotice],
   templateUrl: './agent-orchestrator-panel.html',
   styleUrl: './agent-orchestrator-panel.scss',
 })
 export class AgentOrchestratorPanel {
+  readonly canExecute = input(true);
   readonly orchestrating = input(false);
   readonly result = input<MultiAgentOrchestrationResult | null>(null);
   readonly submitOrchestrate =
@@ -51,13 +53,7 @@ export class AgentOrchestratorPanel {
         }
         return error;
       },
-      onInvalid: () => {
-        queueMicrotask(() => {
-          const firstInvalid =
-            this.formEl()?.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
-          firstInvalid?.focus();
-        });
-      },
+      onInvalid: () => focusFirstInvalidControl(this.formEl()),
     },
   });
 

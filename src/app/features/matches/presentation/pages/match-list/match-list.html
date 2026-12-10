@@ -78,9 +78,7 @@
 
       <div class="filter-actions">
         <button type="submit" class="btn-search">Filtrar</button>
-        <button type="button" class="btn-clear" (click)="onClearFilters()">
-          Limpiar
-        </button>
+        <button type="button" class="btn-clear" (click)="onClearFilters()">Limpiar</button>
       </div>
     </form>
   </search>
@@ -94,12 +92,16 @@
   }
 
   @if (store.selectedSeasonId(); as seasonId) {
-    <app-match-form
-      [teams]="store.teams()"
-      [seasonId]="seasonId"
-      [seasonName]="store.seasonById().get(seasonId)?.name ?? null"
-      [submitSchedule]="scheduleMatchHandler"
-    />
+    @if (canWriteMatches()) {
+      <app-match-form
+        [teams]="store.teams()"
+        [seasonId]="seasonId"
+        [seasonName]="store.seasonById().get(seasonId)?.name ?? null"
+        [submitSchedule]="scheduleMatchHandler"
+      />
+    } @else {
+      <app-readonly-notice permission="matches:write" />
+    }
 
     @if (store.isLoading()) {
       <p>Cargando partidos...</p>

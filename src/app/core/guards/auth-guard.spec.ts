@@ -1,10 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  Router,
-  RouterStateSnapshot,
-  UrlTree,
-} from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { authGuard, guestGuard } from './auth-guard';
 import { AuthSessionService } from '../services/auth-session';
@@ -29,13 +24,9 @@ describe('authGuard & guestGuard', () => {
   });
 
   it('authGuard redirects unauthenticated users to /auth/login with returnUrl', () => {
-    const result = TestBed.runInInjectionContext(() =>
-      authGuard(dummyRoute, dummyState)
-    );
+    const result = TestBed.runInInjectionContext(() => authGuard(dummyRoute, dummyState));
     expect(result instanceof UrlTree).toBe(true);
-    expect(router.serializeUrl(result as UrlTree)).toBe(
-      '/auth/login?returnUrl=%2Fauth%2Fsessions'
-    );
+    expect(router.serializeUrl(result as UrlTree)).toBe('/auth/login?returnUrl=%2Fauth%2Fsessions');
   });
 
   it('authGuard allows authenticated users', () => {
@@ -56,16 +47,12 @@ describe('authGuard & guestGuard', () => {
       },
     });
 
-    const result = TestBed.runInInjectionContext(() =>
-      authGuard(dummyRoute, dummyState)
-    );
+    const result = TestBed.runInInjectionContext(() => authGuard(dummyRoute, dummyState));
     expect(result).toBe(true);
   });
 
   it('guestGuard allows unauthenticated users', () => {
-    const result = TestBed.runInInjectionContext(() =>
-      guestGuard(dummyRoute, dummyState)
-    );
+    const result = TestBed.runInInjectionContext(() => guestGuard(dummyRoute, dummyState));
     expect(result).toBe(true);
   });
 });

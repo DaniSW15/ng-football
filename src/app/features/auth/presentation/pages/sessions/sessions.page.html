@@ -23,12 +23,8 @@
         </div>
       </div>
       <div class="profile-actions">
-        <button class="btn-secondary" (click)="store.loadSessions()">
-          🔄 Actualizar
-        </button>
-        <button class="btn-danger" (click)="onLogout()">
-          🚪 Cerrar sesión actual
-        </button>
+        <button class="btn-secondary" (click)="store.loadSessions()">🔄 Actualizar</button>
+        <button class="btn-danger" (click)="onLogout()">🚪 Cerrar sesión actual</button>
       </div>
     </section>
   }
@@ -47,28 +43,21 @@
             {{ session.isActive ? '🟢 Activa' : '🔴 Revocada' }}
           </span>
           @if (session.isActive) {
-            <button class="btn-revoke" (click)="onRevoke(session.id)">
-              Revocar
-            </button>
+            <button class="btn-revoke" (click)="onRevoke(session.id)">Revocar</button>
           }
         </div>
 
         <p class="ua">💻 {{ session.userAgent }}</p>
-        <p class="meta">🌐 IP: <strong>{{ session.ipAddress }}</strong></p>
         <p class="meta">
-          🕒 Creada: {{ session.createdAt | date: 'short' }}
+          🌐 IP: <strong>{{ session.ipAddress }}</strong>
         </p>
-        <p class="meta">
-          ⏳ Expira: {{ session.expiresAt | date: 'short' }}
-        </p>
+        <p class="meta">🕒 Creada: {{ session.createdAt | date: 'short' }}</p>
+        <p class="meta">⏳ Expira: {{ session.expiresAt | date: 'short' }}</p>
         <small class="session-id">ID: {{ session.id }}</small>
       </article>
     } @empty {
       @if (!store.isLoading()) {
-        <app-empty-state
-          icon="🔐"
-          message="No se encontraron sesiones registradas."
-        />
+        <app-empty-state icon="🔐" message="No se encontraron sesiones registradas." />
       }
     }
   </div>

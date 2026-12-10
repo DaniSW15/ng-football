@@ -30,8 +30,6 @@
 
   <footer class="card-footer">
     <small>ID: {{ player().id.slice(0, 8) }}...</small>
-    <a [routerLink]="['/players', player().id]" class="detail-link">
-      Ver / Editar
-    </a>
+    <a [routerLink]="['/players', player().id]" class="detail-link"> Ver / Editar </a>
   </footer>
 </article>

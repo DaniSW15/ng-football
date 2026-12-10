@@ -32,9 +32,7 @@ export function formatMatchMinute(minute: number, extraMinute: number): string {
   return extraMinute > 0 ? `${minute}+${extraMinute}'` : `${minute}'`;
 }
 
-export function sortMatchEventsChronologically(
-  events: readonly MatchEvent[]
-): MatchEvent[] {
+export function sortMatchEventsChronologically(events: readonly MatchEvent[]): MatchEvent[] {
   return [...events].sort((a, b) => {
     if (a.minute !== b.minute) {
       return a.minute - b.minute;
@@ -47,16 +45,13 @@ export function sortMatchEventsChronologically(
 }
 
 export function formatEventDetailEntries(
-  detail: Record<string, unknown> | null
+  detail: Record<string, unknown> | null,
 ): Array<{ key: string; value: string }> {
   if (!detail) {
     return [];
   }
   return Object.entries(detail).map(([key, value]) => ({
     key,
-    value:
-      typeof value === 'object' && value !== null
-        ? JSON.stringify(value)
-        : String(value),
+    value: typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value),
   }));
 }

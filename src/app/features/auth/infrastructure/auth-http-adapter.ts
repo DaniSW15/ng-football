@@ -9,11 +9,7 @@ import {
   RegisterPayload,
   User,
 } from '@auth/domain/auth.model';
-import {
-  AuthTokenResponseDto,
-  SessionResponseDto,
-  UserResponseDto,
-} from './dtos/auth-api.dto';
+import { AuthTokenResponseDto, SessionResponseDto, UserResponseDto } from './dtos/auth-api.dto';
 import { AuthApiMapper } from './auth-api-mapper';
 
 /**
@@ -50,9 +46,7 @@ export class AuthHttpAdapter extends AuthRepository {
   }
 
   override getMe(): Observable<User> {
-    return this.http
-      .get<UserResponseDto>('/auth/me')
-      .pipe(map(AuthApiMapper.userToDomain));
+    return this.http.get<UserResponseDto>('/auth/me').pipe(map(AuthApiMapper.userToDomain));
   }
 
   override getSessions(): Observable<AuthSession[]> {

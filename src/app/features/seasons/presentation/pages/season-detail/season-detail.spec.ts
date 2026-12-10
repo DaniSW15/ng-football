@@ -23,7 +23,7 @@ describe('SeasonDetailPage', () => {
             paramMap: of(
               convertToParamMap({
                 seasonId: 'a7d846ec-314c-480f-9101-9b270efc89b1',
-              })
+              }),
             ),
           },
         },
@@ -64,8 +64,6 @@ describe('SeasonDetailPage', () => {
 
   it('should create and load season detail from route parameter', () => {
     expect(component).toBeTruthy();
-    expect(loadSeasonDetailSpy).toHaveBeenCalledWith(
-      'a7d846ec-314c-480f-9101-9b270efc89b1'
-    );
+    expect(loadSeasonDetailSpy).toHaveBeenCalledWith('a7d846ec-314c-480f-9101-9b270efc89b1');
   });
 });

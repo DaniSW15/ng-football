@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { EmptyState, ErrorMessage, PageHeader } from '@shared';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { AccessControlService } from '@core';
+import { EmptyState, ErrorMessage, PageHeader, ReadonlyNotice } from '@shared';
 import {
   CreatePlayerPayload,
   PRIMARY_POSITIONS,
@@ -13,19 +14,21 @@ import { PlayersStore } from '@players/presentation/state/players-store';
 @Component({
   selector: 'app-player-list',
   standalone: true,
-  imports: [PlayerCard, PlayerForm, PageHeader, EmptyState, ErrorMessage],
+  imports: [PlayerCard, PlayerForm, PageHeader, EmptyState, ErrorMessage, ReadonlyNotice],
   templateUrl: './player-list.html',
   styleUrl: './player-list.scss',
 })
 export class PlayerList implements OnInit {
   protected readonly store = inject(PlayersStore);
+  private readonly access = inject(AccessControlService);
+  readonly canWritePlayers = computed(() => this.access.hasPermission('players:write'));
   readonly positions = PRIMARY_POSITIONS;
 
   readonly searchDraft = signal('');
   readonly positionDraft = signal<'' | PrimaryPosition>('');
 
   readonly createPlayerHandler = (
-    payload: CreatePlayerPayload
+    payload: CreatePlayerPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     return this.store.createPlayer(payload);
   };
@@ -43,9 +46,7 @@ export class PlayerList implements OnInit {
   }
 
   onPositionChange(event: Event): void {
-    this.positionDraft.set(
-      (event.target as HTMLSelectElement).value as '' | PrimaryPosition
-    );
+    this.positionDraft.set((event.target as HTMLSelectElement).value as '' | PrimaryPosition);
   }
 
   onFilterSubmit(event: SubmitEvent): void {

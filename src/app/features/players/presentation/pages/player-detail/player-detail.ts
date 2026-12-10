@@ -29,7 +29,7 @@ export class PlayerDetailPage implements OnInit {
 
   readonly updatePlayerHandler = async (
     id: string,
-    payload: UpdatePlayerPayload
+    payload: UpdatePlayerPayload,
   ): Promise<{ kind: string; message: string } | void> => {
     const error = await this.store.updatePlayer(id, payload);
     if (!error) {
@@ -39,15 +39,13 @@ export class PlayerDetailPage implements OnInit {
   };
 
   ngOnInit(): void {
-    this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const playerId = params.get('playerId');
-        if (playerId) {
-          this.editing.set(false);
-          this.store.loadPlayerById(playerId);
-        }
-      });
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const playerId = params.get('playerId');
+      if (playerId) {
+        this.editing.set(false);
+        this.store.loadPlayerById(playerId);
+      }
+    });
   }
 
   getDisplayName(): string {

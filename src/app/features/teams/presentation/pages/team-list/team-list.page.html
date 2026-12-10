@@ -1,12 +1,13 @@
 <div class="container">
-  <app-page-header
-    title="⚽ Equipos de Fútbol"
-    subtitle="Gestiona los equipos registrados"
-  >
+  <app-page-header title="⚽ Equipos de Fútbol" subtitle="Gestiona los equipos registrados">
     <span class="badge">{{ store.teamCount() }} equipos</span>
   </app-page-header>
 
-  <app-team-form [submitTeam]="createTeamHandler" />
+  @if (canWriteTeams()) {
+    <app-team-form [submitTeam]="createTeamHandler" />
+  } @else {
+    <app-readonly-notice permission="teams:write" />
+  }
 
   @if (store.successMessage(); as success) {
     <div class="success-box" role="status">✅ {{ success }}</div>
@@ -30,10 +31,7 @@
       />
     } @empty {
       @if (!store.isLoading()) {
-        <app-empty-state
-          icon="⚽"
-          message="No hay equipos registrados aún. ¡Crea el primero!"
-        />
+        <app-empty-state icon="⚽" message="No hay equipos registrados aún. ¡Crea el primero!" />
       }
     }
   </div>

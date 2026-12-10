@@ -7,10 +7,7 @@ import { MatchRepository } from '@matches/domain/match-repository';
 export class UpdateMatchScoreUsecase {
   private readonly matchRepository = inject(MatchRepository);
 
-  execute(
-    matchId: string,
-    payload: UpdateMatchScorePayload
-  ): Observable<Match> {
+  execute(matchId: string, payload: UpdateMatchScorePayload): Observable<Match> {
     return this.matchRepository.updateScore(matchId, payload);
   }
 }

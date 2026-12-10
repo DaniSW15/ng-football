@@ -2,11 +2,7 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthSessionService } from '@core';
-import {
-  AuthSession,
-  LoginPayload,
-  RegisterPayload,
-} from '@auth/domain/auth.model';
+import { AuthSession, LoginPayload, RegisterPayload } from '@auth/domain/auth.model';
 import { GetMeUsecase } from '@auth/application/get-me-usecase';
 import { GetSessionsUsecase } from '@auth/application/get-sessions-usecase';
 import { LoginUsecase } from '@auth/application/login-usecase';
@@ -42,9 +38,7 @@ export class AuthStore {
   readonly isAuthenticated = this.session.isAuthenticated;
   readonly isAdmin = this.session.isAdmin;
   readonly isLoading = computed(() => this.loadingState() === 'loading');
-  readonly activeSessionsCount = computed(
-    () => this.sessions().filter((s) => s.isActive).length
-  );
+  readonly activeSessionsCount = computed(() => this.sessions().filter((s) => s.isActive).length);
 
   clearFeedback(): void {
     this.error.set(null);
@@ -53,7 +47,7 @@ export class AuthStore {
 
   async login(
     payload: LoginPayload,
-    returnUrl = '/teams'
+    returnUrl = '/teams',
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
@@ -62,27 +56,21 @@ export class AuthStore {
       await this.router.navigateByUrl(returnUrl);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo iniciar sesión.';
+      const message = err instanceof Error ? err.message : 'No se pudo iniciar sesión.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }
   }
 
-  async register(
-    payload: RegisterPayload
-  ): Promise<{ kind: string; message: string } | void> {
+  async register(payload: RegisterPayload): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
       const user = await firstValueFrom(this.registerUC.execute(payload));
-      this.successMessage.set(
-        `Cuenta creada para ${user.email}. Inicia sesión para continuar.`
-      );
+      this.successMessage.set(`Cuenta creada para ${user.email}. Inicia sesión para continuar.`);
       await this.router.navigate(['/auth/login']);
       return;
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'No se pudo completar el registro.';
+      const message = err instanceof Error ? err.message : 'No se pudo completar el registro.';
       this.error.set(message);
       return { kind: 'serverError', message };
     }
@@ -127,9 +115,7 @@ export class AuthStore {
     this.error.set(null);
     this.revokeSessionUC.execute(sessionId).subscribe({
       next: () => {
-        this.sessions.update((current) =>
-          current.filter((item) => item.id !== sessionId)
-        );
+        this.sessions.update((current) => current.filter((item) => item.id !== sessionId));
       },
       error: (err) => {
         this.error.set(err.message);

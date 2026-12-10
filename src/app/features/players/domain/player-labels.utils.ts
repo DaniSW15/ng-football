@@ -1,8 +1,4 @@
-import {
-  Player,
-  PreferredFoot,
-  PrimaryPosition,
-} from './player-model';
+import { Player, PreferredFoot, PrimaryPosition } from './player-model';
 
 const POSITION_LABELS: Record<PrimaryPosition, string> = {
   GK: 'Portero (GK)',

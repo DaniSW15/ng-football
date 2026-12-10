@@ -6,14 +6,10 @@
     </span>
   </div>
 
-  <p class="dates">
-    📅 {{ formatDate(season().startDate) }} — {{ formatDate(season().endDate) }}
-  </p>
+  <p class="dates">📅 {{ formatDate(season().startDate) }} — {{ formatDate(season().endDate) }}</p>
 
   <div class="card-actions">
-    <a [routerLink]="['/seasons', season().id]" class="btn-detail">
-      Inscripciones y detalle
-    </a>
+    <a [routerLink]="['/seasons', season().id]" class="btn-detail"> Inscripciones y detalle </a>
 
     @if (season().status === 'draft') {
       @if (confirmingActivate()) {
