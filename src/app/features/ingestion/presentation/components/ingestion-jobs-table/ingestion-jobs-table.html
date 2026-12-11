@@ -1,0 +1,79 @@
+<section class="panel" aria-labelledby="jobs-history-heading">
+  <div class="toolbar">
+    <h2 id="jobs-history-heading">Historial Reciente de Jobs</h2>
+    <div class="toolbar-actions">
+      <div class="limit-control">
+        <label for="ingestion-limit-select">Mostrar:</label>
+        <select id="ingestion-limit-select" [value]="limit()" (change)="onLimitChange($event)">
+          @for (opt of limitOptions; track opt) {
+            <option [value]="opt">Últimos {{ opt }}</option>
+          }
+        </select>
+      </div>
+      <button
+        type="button"
+        class="btn-secondary"
+        [disabled]="isLoading()"
+        (click)="refreshRequested.emit()"
+      >
+        {{ isLoading() ? 'Cargando...' : 'Actualizar' }}
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading() && jobs().length === 0) {
+    <p class="loading-text">Cargando historial de ejecuciones...</p>
+  } @else if (jobs().length === 0) {
+    <app-empty-state icon="📥" message="No hay trabajos de ingesta registrados aún." />
+  } @else {
+    <div tabindex="0" role="region" aria-labelledby="ingestion-jobs-caption" class="table-wrapper">
+      <table class="jobs-table">
+        <caption id="ingestion-jobs-caption">
+          Últimos
+          {{
+            jobs().length
+          }}
+          trabajos de ingesta (pulsa un job para inspeccionar su detalle)
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Tipo / Fuente</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Registros</th>
+            <th scope="col">Inicio</th>
+            <th scope="col">Fin</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (job of jobs(); track job.id) {
+            @let isSelected = selectedJobId() === job.id;
+            <tr [class.is-selected]="isSelected">
+              <th scope="row">
+                <button
+                  type="button"
+                  class="job-select-btn"
+                  [attr.aria-pressed]="isSelected ? 'true' : 'false'"
+                  (click)="jobSelected.emit(job.id)"
+                >
+                  <span class="entity-title">{{ getEntityTypeLabel(job.entityType) }}</span>
+                  <span class="job-meta">
+                    {{ getSourceLabel(job.source) }} · <code>{{ job.id.slice(0, 8) }}</code>
+                  </span>
+                </button>
+              </th>
+              <td>
+                <span class="status-pill" [attr.data-status]="job.status">
+                  <span aria-hidden="true">{{ getStatusIcon(job.status) }}</span>
+                  {{ getStatusLabel(job.status) }}
+                </span>
+              </td>
+              <td class="num">{{ job.recordsProcessed }}</td>
+              <td>{{ job.startedAt | date: 'short' }}</td>
+              <td>{{ job.finishedAt ? (job.finishedAt | date: 'short') : 'En curso / —' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

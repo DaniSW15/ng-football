@@ -63,6 +63,9 @@
       "@scouting/*": [
         "./src/app/features/scouting/*"
       ],
+      "@ingestion/*": [
+        "./src/app/features/ingestion/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

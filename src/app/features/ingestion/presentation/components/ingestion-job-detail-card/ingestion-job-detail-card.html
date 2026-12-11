@@ -1,0 +1,104 @@
+<aside class="panel" aria-labelledby="job-detail-heading">
+  <h2 id="job-detail-heading">Inspector de Job (GET /jobs/&lbrace;id&rbrace;)</h2>
+
+  <form
+    #lookupFormEl
+    class="lookup-form"
+    [formRoot]="lookupForm"
+    aria-label="Buscar job de ingesta por UUID"
+    novalidate
+  >
+    <div class="field">
+      <label for="job-lookup-id"> Consultar job por UUID <span aria-hidden="true">*</span> </label>
+      <span id="job-lookup-hint" class="hint"> Ej.: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa </span>
+      @let jobIdInvalid = lookupForm.jobId().invalid() && lookupForm.jobId().touched();
+      <div class="lookup-row">
+        <input
+          id="job-lookup-id"
+          type="text"
+          placeholder="UUID del job"
+          [formField]="lookupForm.jobId"
+          [attr.aria-invalid]="jobIdInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            jobIdInvalid ? 'job-lookup-hint job-lookup-error' : 'job-lookup-hint'
+          "
+        />
+        <button type="submit" class="btn-primary">Consultar</button>
+      </div>
+      @if (jobIdInvalid) {
+        <span id="job-lookup-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ lookupForm.jobId().errors()[0]?.message ?? 'UUID inválido.' }}
+        </span>
+      }
+    </div>
+  </form>
+
+  @if (isPolling()) {
+    <div class="polling-banner" role="status">
+      <span>🔄 Sondeo automático activo cada 3s</span>
+      <button type="button" class="btn-link" (click)="stopPolling.emit()">Detener</button>
+    </div>
+  }
+
+  @if (detailError(); as err) {
+    <app-error-message [message]="err" />
+  }
+
+  @if (isDetailLoading()) {
+    <p class="loading-text">Consultando estado del job...</p>
+  } @else if (selectedJob(); as job) {
+    <div class="detail-box">
+      <div class="detail-header">
+        <div>
+          <span class="detail-title">{{ getEntityTypeLabel(job.entityType) }}</span>
+          <code class="job-uuid">{{ job.id }}</code>
+        </div>
+        <button type="button" class="btn-secondary" (click)="refreshJob.emit(job.id)">
+          Refrescar
+        </button>
+      </div>
+
+      <dl class="meta-list">
+        <div>
+          <dt>Estado</dt>
+          <dd>{{ getStatusLabel(job.status) }} ({{ job.status }})</dd>
+        </div>
+        <div>
+          <dt>Fuente</dt>
+          <dd>{{ getSourceLabel(job.source) }}</dd>
+        </div>
+        <div>
+          <dt>Registros procesados</dt>
+          <dd>{{ job.recordsProcessed }}</dd>
+        </div>
+        <div>
+          <dt>Inicio</dt>
+          <dd>{{ job.startedAt | date: 'medium' }}</dd>
+        </div>
+        <div>
+          <dt>Finalización</dt>
+          <dd>{{ job.finishedAt ? (job.finishedAt | date: 'medium') : 'Pendiente / En curso' }}</dd>
+        </div>
+      </dl>
+
+      @if (job.errorMessage) {
+        <div class="job-error-box" role="alert">
+          <strong>Error reportado:</strong> {{ job.errorMessage }}
+        </div>
+      }
+
+      @if (hasContextMetadata()) {
+        <div class="metadata-block">
+          <h3>Context Metadata</h3>
+          <pre>{{ job.contextMetadata | json }}</pre>
+        </div>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      icon="🔎"
+      message="Selecciona un job del historial o busca por UUID para ver su detalle."
+    />
+  }
+</aside>

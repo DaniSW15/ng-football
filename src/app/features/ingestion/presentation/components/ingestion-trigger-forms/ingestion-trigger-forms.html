@@ -1,0 +1,178 @@
+<section class="panel" aria-labelledby="ingestion-triggers-heading">
+  <div class="panel-header">
+    <div>
+      <h2 id="ingestion-triggers-heading">Ejecutar Pipelines de Ingesta</h2>
+      <p class="panel-subtitle">
+        Rellena los UUIDs desde el catálogo o pégalos manualmente. Campos con * son obligatorios.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="referenceLoading()"
+      (click)="reloadReference.emit()"
+    >
+      {{ referenceLoading() ? 'Cargando catálogo...' : 'Sincronizar catálogo' }}
+    </button>
+  </div>
+
+  @if (referenceError(); as refErr) {
+    <p class="catalog-warn" role="status">
+      ⚠️ Catálogo no disponible ({{ refErr }}). Puedes introducir los UUIDs manualmente.
+    </p>
+  }
+
+  <div class="catalog-grid">
+    <div class="field">
+      <label for="ingest-comp-select">Competición (catálogo)</label>
+      <select
+        id="ingest-comp-select"
+        [value]="selectedCompetitionId() ?? ''"
+        (change)="onCompetitionChange($event)"
+      >
+        <option value="">— Seleccionar competición —</option>
+        @for (comp of competitions(); track comp.id) {
+          <option [value]="comp.id">{{ comp.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="ingest-season-select">Temporada (rellena calendario)</label>
+      <select
+        id="ingest-season-select"
+        [value]="selectedSeasonId() ?? ''"
+        (change)="onSeasonChange($event)"
+      >
+        <option value="">— Seleccionar temporada —</option>
+        @for (season of seasons(); track season.id) {
+          <option [value]="season.id">{{ season.name }} ({{ season.status }})</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="ingest-match-select">Partido (rellena resultado)</label>
+      <select
+        id="ingest-match-select"
+        [value]="selectedMatchId() ?? ''"
+        (change)="onMatchChange($event)"
+      >
+        <option value="">— Seleccionar partido —</option>
+        @for (match of matches(); track match.id) {
+          <option [value]="match.id">{{ formatMatchLabel(match) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="forms-grid">
+    <form
+      #fixturesFormEl
+      class="trigger-form"
+      [formRoot]="fixturesForm"
+      aria-labelledby="fixtures-form-title"
+      novalidate
+    >
+      <h3 id="fixtures-form-title">📅 Ingesta de Calendario (Fixtures)</h3>
+
+      <div class="field">
+        <label for="fixtures-season-id">
+          UUID de Temporada <span aria-hidden="true">*</span>
+        </label>
+        <span id="fixtures-season-hint" class="hint">
+          POST /api/v1/ingestion/seasons/&lbrace;season_id&rbrace;/fixtures
+        </span>
+        @let seasonIdInvalid =
+          fixturesForm.seasonId().invalid() && fixturesForm.seasonId().touched();
+        <input
+          id="fixtures-season-id"
+          type="text"
+          placeholder="a7d846ec-314c-480f-9101-9b270efc89b1"
+          [formField]="fixturesForm.seasonId"
+          [attr.aria-invalid]="seasonIdInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            seasonIdInvalid ? 'fixtures-season-hint fixtures-season-error' : 'fixtures-season-hint'
+          "
+        />
+        @if (seasonIdInvalid) {
+          <span id="fixtures-season-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ fixturesForm.seasonId().errors()[0]?.message ?? 'UUID de temporada inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="fixtures-source"> Fuente de datos <span aria-hidden="true">*</span> </label>
+        <span id="fixtures-source-hint" class="hint">Origen del proveedor de ingesta</span>
+        <select
+          id="fixtures-source"
+          [formField]="fixturesForm.source"
+          aria-describedby="fixtures-source-hint"
+        >
+          @for (src of sources; track src) {
+            <option [value]="src">{{ getSourceLabel(src) }}</option>
+          }
+        </select>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="mutating()">
+        {{ mutating() ? 'Procesando...' : 'Ingestar Calendario (202)' }}
+      </button>
+    </form>
+
+    <form
+      #matchFormEl
+      class="trigger-form"
+      [formRoot]="matchResultForm"
+      aria-labelledby="match-result-form-title"
+      novalidate
+    >
+      <h3 id="match-result-form-title">⚽ Sincronizar Resultado de Partido</h3>
+
+      <div class="field">
+        <label for="match-result-id"> UUID del Partido <span aria-hidden="true">*</span> </label>
+        <span id="match-result-hint" class="hint">
+          POST /api/v1/ingestion/matches/&lbrace;match_id&rbrace;/result
+        </span>
+        @let matchIdInvalid =
+          matchResultForm.matchId().invalid() && matchResultForm.matchId().touched();
+        <input
+          id="match-result-id"
+          type="text"
+          placeholder="80211a0a-b3f6-4ed7-abb3-60cf5e184e61"
+          [formField]="matchResultForm.matchId"
+          [attr.aria-invalid]="matchIdInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            matchIdInvalid ? 'match-result-hint match-result-error' : 'match-result-hint'
+          "
+        />
+        @if (matchIdInvalid) {
+          <span id="match-result-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ matchResultForm.matchId().errors()[0]?.message ?? 'UUID de partido inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="match-result-source"> Fuente de datos <span aria-hidden="true">*</span> </label>
+        <span id="match-source-hint" class="hint">Proveedor externo o modo simulación</span>
+        <select
+          id="match-result-source"
+          [formField]="matchResultForm.source"
+          aria-describedby="match-source-hint"
+        >
+          @for (src of sources; track src) {
+            <option [value]="src">{{ getSourceLabel(src) }}</option>
+          }
+        </select>
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="mutating()">
+        {{ mutating() ? 'Procesando...' : 'Sincronizar Resultado (202)' }}
+      </button>
+    </form>
+  </div>
+</section>

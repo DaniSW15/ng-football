@@ -1,0 +1,62 @@
+<div class="container">
+  <app-page-header
+    title="⚙️ Ingesta de Datos Deportivos"
+    subtitle="Dispara pipelines de calendario o resultados y monitorea el historial de ejecuciones"
+  >
+    <div class="header-badges">
+      <span class="badge">{{ store.jobs().length }} jobs cargados</span>
+      @if (store.isPolling()) {
+        <span class="badge polling-badge">🔄 Sondeo activo</span>
+      }
+    </div>
+  </app-page-header>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  <app-ingestion-trigger-forms
+    [competitions]="store.competitions()"
+    [seasons]="store.seasons()"
+    [matches]="store.matches()"
+    [teamById]="store.teamById()"
+    [selectedCompetitionId]="store.selectedCompetitionId()"
+    [selectedSeasonId]="store.selectedSeasonId()"
+    [selectedMatchId]="store.selectedMatchId()"
+    [mutating]="store.mutating()"
+    [referenceLoading]="store.referenceLoading()"
+    [referenceError]="store.referenceError()"
+    [submitFixtures]="triggerFixturesHandler"
+    [submitMatchResult]="triggerMatchResultHandler"
+    (competitionSelected)="store.selectCompetition($event)"
+    (seasonSelected)="store.selectSeason($event)"
+    (matchSelected)="store.selectMatch($event)"
+    (reloadReference)="store.loadReferenceData()"
+  />
+
+  <div class="content-grid">
+    <app-ingestion-jobs-table
+      [jobs]="store.jobs()"
+      [selectedJobId]="store.selectedJob()?.id ?? null"
+      [limit]="store.limit()"
+      [isLoading]="store.isJobsLoading()"
+      (jobSelected)="store.loadJob($event)"
+      (limitChanged)="store.setLimit($event)"
+      (refreshRequested)="store.refreshJobs()"
+    />
+
+    <app-ingestion-job-detail-card
+      [selectedJob]="store.selectedJob()"
+      [isDetailLoading]="store.isDetailLoading()"
+      [isPolling]="store.isPolling()"
+      [detailError]="store.detailError()"
+      (lookupSubmitted)="store.loadJob($event)"
+      (refreshJob)="store.loadJob($event)"
+      (stopPolling)="store.stopPolling()"
+    />
+  </div>
+</div>
