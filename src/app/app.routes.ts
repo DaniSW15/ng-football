@@ -47,6 +47,11 @@ export const routes: Routes = [
     loadChildren: () => import('@ingestion/ingestion.routes').then((m) => m.INGESTION_ROUTES),
   },
   {
+    path: 'reports',
+    canActivate: [permissionGuard('reports:read')],
+    loadChildren: () => import('@reports/reports.routes').then((m) => m.REPORTS_ROUTES),
+  },
+  {
     path: 'auth',
     loadChildren: () => import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },

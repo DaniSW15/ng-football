@@ -9,6 +9,7 @@ describe('api-error.utils', () => {
       }),
     ).toBe('Field required · Invalid UUID');
     expect(extractApiErrorDetail({ title: 'Too Many Requests' })).toBe('Too Many Requests');
+    expect(extractApiErrorDetail('{"detail":"Player not found"}')).toBe('Player not found');
     expect(extractApiErrorDetail(null)).toBeNull();
   });
 

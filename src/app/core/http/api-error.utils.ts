@@ -1,10 +1,27 @@
-/** Extrae detalle legible desde errores JSON de FastAPI / RFC 9457 */
+/** Extrae detalle legible desde errores JSON de FastAPI / RFC 9457 (objeto o string JSON) */
 export function extractApiErrorDetail(body: unknown): string | null {
-  if (!body || typeof body !== 'object') {
+  let parsedBody: unknown = body;
+  if (typeof body === 'string') {
+    const trimmed = body.trim();
+    if (!trimmed) {
+      return null;
+    }
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      try {
+        parsedBody = JSON.parse(trimmed);
+      } catch {
+        return trimmed;
+      }
+    } else {
+      return trimmed;
+    }
+  }
+
+  if (!parsedBody || typeof parsedBody !== 'object') {
     return null;
   }
 
-  const record = body as {
+  const record = parsedBody as {
     detail?: unknown;
     title?: unknown;
     message?: unknown;

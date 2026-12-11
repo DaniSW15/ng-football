@@ -1,0 +1,48 @@
+<div class="container">
+  <app-page-header
+    title="📊 Reportes y Dossiers Ejecutivos"
+    subtitle="Compila informes de scouting de jugador, actas técnicas de partido y resúmenes de agentes IA en Markdown, HTML o JSON"
+  >
+    @if (store.report(); as current) {
+      <span class="badge">{{ current.format.toUpperCase() }} listo</span>
+    }
+  </app-page-header>
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  <app-report-selector-panel
+    [selectedSubjectType]="store.selectedSubjectType()"
+    [selectedFormat]="store.selectedFormat()"
+    [activeCatalogTargetId]="store.activeCatalogTargetId()"
+    [players]="store.players()"
+    [competitions]="store.competitions()"
+    [seasons]="store.seasons()"
+    [matches]="store.matches()"
+    [agentSessions]="store.agentSessions()"
+    [teamById]="store.teamById()"
+    [selectedPlayerId]="store.selectedPlayerId()"
+    [selectedCompetitionId]="store.selectedCompetitionId()"
+    [selectedSeasonId]="store.selectedSeasonId()"
+    [selectedMatchId]="store.selectedMatchId()"
+    [selectedSessionId]="store.selectedSessionId()"
+    [isGenerating]="store.isGenerating()"
+    [referenceLoading]="store.referenceLoading()"
+    [referenceWarning]="store.referenceWarning()"
+    (subjectTypeChanged)="store.selectSubjectType($event)"
+    (playerSelected)="store.selectPlayer($event)"
+    (competitionSelected)="store.selectCompetition($event)"
+    (seasonSelected)="store.selectSeason($event)"
+    (matchSelected)="store.selectMatch($event)"
+    (sessionSelected)="store.selectSession($event)"
+    (reloadReference)="store.loadReferenceData()"
+    (reportRequested)="store.generateReport($event)"
+  />
+
+  <app-report-preview-panel
+    [report]="store.report()"
+    [isGenerating]="store.isGenerating()"
+    (formatChanged)="store.selectFormat($event)"
+  />
+</div>

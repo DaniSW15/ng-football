@@ -66,6 +66,9 @@
       "@ingestion/*": [
         "./src/app/features/ingestion/*"
       ],
+      "@reports/*": [
+        "./src/app/features/reports/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

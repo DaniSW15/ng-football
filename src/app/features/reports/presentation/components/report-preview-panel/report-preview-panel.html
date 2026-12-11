@@ -1,0 +1,76 @@
+<section class="panel" aria-labelledby="report-preview-heading">
+  @if (isGenerating()) {
+    <div class="loading-box" role="status">
+      <p>Compilando dossier desde la API...</p>
+    </div>
+  } @else if (report(); as doc) {
+    <div class="preview-header">
+      <div>
+        <h2 id="report-preview-heading">{{ getSubjectLabel(doc.subjectType) }}</h2>
+        <p class="preview-meta">
+          UUID: <code>{{ doc.targetId }}</code> · Generado:
+          {{ doc.generatedAt | date: 'short' }}
+        </p>
+      </div>
+
+      <div class="preview-actions">
+        <div class="format-pills" role="group" aria-label="Cambiar formato de visualización">
+          @for (fmt of formats; track fmt) {
+            <button
+              type="button"
+              class="btn-pill"
+              [attr.aria-pressed]="doc.format === fmt ? 'true' : 'false'"
+              (click)="formatChanged.emit(fmt)"
+            >
+              {{ fmt.toUpperCase() }}
+            </button>
+          }
+        </div>
+
+        <button type="button" class="btn-secondary" (click)="copyContent()">
+          {{ copied() ? '✓ Copiado' : 'Copiar' }}
+        </button>
+        <button type="button" class="btn-primary" (click)="downloadReport()">
+          Descargar {{ getFormatLabel(doc.format) }}
+        </button>
+      </div>
+    </div>
+
+    @switch (doc.format) {
+      @case ('html') {
+        <div class="iframe-wrap">
+          <iframe
+            class="html-preview-frame"
+            title="Vista previa del dossier HTML"
+            sandbox=""
+            [srcdoc]="safeHtmlSrcdoc()"
+          ></iframe>
+        </div>
+      }
+      @case ('json') {
+        @if (jsonSummaryEntries().length > 0) {
+          <dl class="summary-grid">
+            @for (entry of jsonSummaryEntries(); track entry.label) {
+              <div class="summary-card">
+                <dt>{{ entry.label }}</dt>
+                <dd>{{ entry.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        <pre class="code-viewer">{{
+          doc.parsedJson ? (doc.parsedJson | json) : doc.rawContent
+        }}</pre>
+      }
+      @default {
+        <pre class="markdown-viewer">{{ doc.rawContent }}</pre>
+      }
+    }
+  } @else {
+    <h2 id="report-preview-heading" class="visually-hidden">Vista previa del dossier</h2>
+    <app-empty-state
+      icon="📄"
+      message="Selecciona un jugador, partido o sesión de agente y pulsa «Generar Dossier» para visualizar o exportar el documento."
+    />
+  }
+</section>

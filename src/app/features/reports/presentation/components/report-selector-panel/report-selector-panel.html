@@ -1,0 +1,190 @@
+<section class="panel" aria-labelledby="report-selector-heading">
+  <div class="panel-header">
+    <div>
+      <h2 id="report-selector-heading">Generar Dossier Ejecutivo</h2>
+      <p class="panel-subtitle">
+        Elige entidad desde el catálogo o introduce su UUID y negocia el formato de salida.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn-secondary"
+      [disabled]="referenceLoading()"
+      (click)="reloadReference.emit()"
+    >
+      {{ referenceLoading() ? 'Sincronizando...' : 'Actualizar catálogos' }}
+    </button>
+  </div>
+
+  @if (referenceWarning(); as warn) {
+    <p class="catalog-warn" role="status">⚠️ {{ warn }}</p>
+  }
+
+  <div class="tabs-bar" role="tablist" aria-label="Tipo de dossier">
+    @for (tab of tabs; track tab.type; let i = $index) {
+      @let isSelected = selectedSubjectType() === tab.type;
+      <button
+        #tabBtn
+        type="button"
+        role="tab"
+        [id]="tab.id"
+        [attr.aria-selected]="isSelected ? 'true' : 'false'"
+        [tabIndex]="isSelected ? 0 : -1"
+        (click)="selectTab(tab.type)"
+        (keydown)="onTabKeydown($event, i)"
+      >
+        <span aria-hidden="true">{{ tab.icon }}</span>
+        <span>{{ tab.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div role="tabpanel" [attr.aria-labelledby]="getActiveTabId()">
+    <div class="tab-content">
+      @switch (selectedSubjectType()) {
+        @case ('player') {
+          <div class="catalog-row">
+            <div class="field">
+              <label for="report-player-select">Jugador (catálogo)</label>
+              <select
+                id="report-player-select"
+                [value]="selectedPlayerId() ?? ''"
+                (change)="onPlayerChange($event)"
+              >
+                <option value="">— Seleccionar futbolista —</option>
+                @for (player of players(); track player.id) {
+                  <option [value]="player.id">
+                    {{ getPlayerLabel(player) }} ({{ player.primaryPosition }})
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+        }
+        @case ('match') {
+          <div class="catalog-row multi">
+            <div class="field">
+              <label for="report-comp-select">Competición</label>
+              <select
+                id="report-comp-select"
+                [value]="selectedCompetitionId() ?? ''"
+                (change)="onCompetitionChange($event)"
+              >
+                <option value="">— Competición —</option>
+                @for (comp of competitions(); track comp.id) {
+                  <option [value]="comp.id">{{ comp.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="report-season-select">Temporada</label>
+              <select
+                id="report-season-select"
+                [value]="selectedSeasonId() ?? ''"
+                (change)="onSeasonChange($event)"
+              >
+                <option value="">— Temporada —</option>
+                @for (season of seasons(); track season.id) {
+                  <option [value]="season.id">{{ season.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="report-match-select">Partido</label>
+              <select
+                id="report-match-select"
+                [value]="selectedMatchId() ?? ''"
+                (change)="onMatchChange($event)"
+              >
+                <option value="">— Partido —</option>
+                @for (match of matches(); track match.id) {
+                  <option [value]="match.id">{{ formatMatchLabel(match) }}</option>
+                }
+              </select>
+            </div>
+          </div>
+        }
+        @case ('agent_session') {
+          <div class="catalog-row">
+            <div class="field">
+              <label for="report-session-select">Sesión de Agente IA</label>
+              <select
+                id="report-session-select"
+                [value]="selectedSessionId() ?? ''"
+                (change)="onSessionChange($event)"
+              >
+                <option value="">— Seleccionar sesión —</option>
+                @for (session of agentSessions(); track session.id) {
+                  <option [value]="session.id">{{ session.title }} ({{ session.status }})</option>
+                }
+              </select>
+            </div>
+          </div>
+        }
+      }
+
+      <form
+        #reportFormEl
+        class="request-form"
+        [formRoot]="requestForm"
+        aria-labelledby="report-selector-heading"
+        novalidate
+      >
+        <div class="form-grid">
+          <div class="field">
+            <label for="report-target-id">
+              UUID del registro <span aria-hidden="true">*</span>
+            </label>
+            <span id="report-target-hint" class="hint">
+              Identificador único para compilar el dossier
+            </span>
+            @let targetInvalid =
+              requestForm.targetId().invalid() && requestForm.targetId().touched();
+            <input
+              id="report-target-id"
+              type="text"
+              placeholder="44444444-4444-4444-4444-444444444444"
+              [formField]="requestForm.targetId"
+              [attr.aria-invalid]="targetInvalid ? 'true' : 'false'"
+              [attr.aria-describedby]="
+                targetInvalid ? 'report-target-hint report-target-error' : 'report-target-hint'
+              "
+            />
+            @if (targetInvalid) {
+              <span id="report-target-error" class="error-hint">
+                <span role="img" aria-label="Error">❌</span>
+                {{ requestForm.targetId().errors()[0]?.message ?? 'UUID inválido.' }}
+              </span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="report-format-select">
+              Formato de salida <span aria-hidden="true">*</span>
+            </label>
+            <span id="report-format-hint" class="hint">
+              Negociación mediante query ?format=...
+            </span>
+            <select
+              id="report-format-select"
+              [formField]="requestForm.format"
+              aria-describedby="report-format-hint"
+            >
+              @for (fmt of formats; track fmt) {
+                <option [value]="fmt">{{ getFormatLabel(fmt) }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn-primary" [disabled]="isGenerating()">
+            {{ isGenerating() ? 'Compilando dossier...' : 'Generar Dossier' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
