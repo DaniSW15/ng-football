@@ -1,0 +1,51 @@
+<div class="container">
+  <nav class="breadcrumb" aria-label="Navegación">
+    <a routerLink="/scouting" class="back-link">← Volver a scouting</a>
+  </nav>
+
+  @if (store.isDetailLoading()) {
+    <p>Cargando informe técnico...</p>
+  }
+
+  @if (store.detailError(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  @if (store.selectedReport(); as report) {
+    <app-page-header
+      [title]="'📋 ' + report.title"
+      [subtitle]="'Autor: ' + report.author + ' · ' + (report.createdAt | date: 'medium')"
+    >
+      <div class="meta-links">
+        @if (report.playerId; as pid) {
+          <a [routerLink]="['/players', pid]" class="chip-link"> 🏃 Jugador: {{ playerName() }} </a>
+        }
+        @if (report.matchId; as mid) {
+          <a [routerLink]="['/matches', mid]" class="chip-link"> ⚽ Ver partido asociado </a>
+        }
+      </div>
+    </app-page-header>
+
+    <article class="detail-card">
+      @if (report.summary; as summary) {
+        <section class="summary-section" aria-label="Resumen ejecutivo">
+          <h2>Resumen ejecutivo</h2>
+          <p>{{ summary }}</p>
+        </section>
+      }
+
+      <section class="content-section" aria-label="Análisis técnico completo">
+        <h2>Análisis técnico</h2>
+        <div class="full-content">{{ report.content }}</div>
+      </section>
+
+      @if (report.tags.length > 0) {
+        <footer class="tags-footer">
+          @for (tag of report.tags; track tag) {
+            <span class="tag-chip">#{{ tag }}</span>
+          }
+        </footer>
+      }
+    </article>
+  }
+</div>

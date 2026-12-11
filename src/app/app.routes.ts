@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadChildren: () => import('@agents/agents.routes').then((m) => m.AGENTS_ROUTES),
   },
   {
+    path: 'scouting',
+    canActivate: [permissionGuard('analytics:read')],
+    loadChildren: () => import('@scouting/scouting.routes').then((m) => m.SCOUTING_ROUTES),
+  },
+  {
     path: 'auth',
     loadChildren: () => import('@auth/auth.routes').then((m) => m.AUTH_ROUTES),
   },

@@ -60,6 +60,9 @@
       "@agents/*": [
         "./src/app/features/agents/*"
       ],
+      "@scouting/*": [
+        "./src/app/features/scouting/*"
+      ],
       "@environment": [
         "./src/environments/environment.ts"
       ],

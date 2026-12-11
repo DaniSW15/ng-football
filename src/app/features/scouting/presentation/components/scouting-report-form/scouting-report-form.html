@@ -1,0 +1,143 @@
+<section class="form-card" aria-labelledby="create-report-heading">
+  <h2 id="create-report-heading">Nuevo Informe de Scouting (Indexación RAG)</h2>
+  <p class="form-note">Los campos marcados con * son obligatorios.</p>
+
+  <form #reportFormEl [formRoot]="reportForm" aria-labelledby="create-report-heading" novalidate>
+    <div class="two-col">
+      <div class="field">
+        <label for="report-title"> Título <span aria-hidden="true">*</span> </label>
+        <span id="report-title-hint" class="hint">Entre 3 y 200 caracteres</span>
+        @let titleInvalid = reportForm.title().invalid() && reportForm.title().touched();
+        <input
+          id="report-title"
+          type="text"
+          [formField]="reportForm.title"
+          [attr.aria-invalid]="titleInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            titleInvalid ? 'report-title-hint report-title-error' : 'report-title-hint'
+          "
+        />
+        @if (titleInvalid) {
+          <span id="report-title-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ reportForm.title().errors()[0]?.message ?? 'Título inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="report-author">Autor</label>
+        <span id="report-author-hint" class="hint"> Por defecto «Chief Scout» (máx. 100) </span>
+        @let authorInvalid = reportForm.author().invalid() && reportForm.author().touched();
+        <input
+          id="report-author"
+          type="text"
+          [formField]="reportForm.author"
+          [attr.aria-invalid]="authorInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            authorInvalid ? 'report-author-hint report-author-error' : 'report-author-hint'
+          "
+        />
+        @if (authorInvalid) {
+          <span id="report-author-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ reportForm.author().errors()[0]?.message ?? 'Autor inválido.' }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="report-summary">Resumen ejecutivo (opcional)</label>
+      <span id="report-summary-hint" class="hint">
+        Ej.: Perfil élite en transiciones ofensivas
+      </span>
+      <input
+        id="report-summary"
+        type="text"
+        [formField]="reportForm.summary"
+        aria-describedby="report-summary-hint"
+      />
+    </div>
+
+    <div class="field">
+      <label for="report-content">
+        Análisis técnico detallado <span aria-hidden="true">*</span>
+      </label>
+      <span id="report-content-hint" class="hint">
+        Mínimo 10 caracteres (se vectorizará para búsqueda semántica)
+      </span>
+      @let contentInvalid = reportForm.content().invalid() && reportForm.content().touched();
+      <textarea
+        id="report-content"
+        rows="4"
+        [formField]="reportForm.content"
+        [attr.aria-invalid]="contentInvalid ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          contentInvalid ? 'report-content-hint report-content-error' : 'report-content-hint'
+        "
+      ></textarea>
+      @if (contentInvalid) {
+        <span id="report-content-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ reportForm.content().errors()[0]?.message ?? 'Contenido inválido.' }}
+        </span>
+      }
+    </div>
+
+    <div class="three-col">
+      <div class="field">
+        <label for="report-player-select">Jugador asociado (opcional)</label>
+        <span id="report-player-hint" class="hint">Futbolista evaluado</span>
+        <select
+          id="report-player-select"
+          [formField]="reportForm.playerId"
+          aria-describedby="report-player-hint"
+        >
+          <option value="">— Sin jugador específico —</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ getPlayerLabel(player) }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="report-match-id">UUID de partido (opcional)</label>
+        <span id="report-match-hint" class="hint">
+          Identificador UUID del encuentro observado
+        </span>
+        @let matchInvalid = reportForm.matchId().invalid() && reportForm.matchId().touched();
+        <input
+          id="report-match-id"
+          type="text"
+          [formField]="reportForm.matchId"
+          [attr.aria-invalid]="matchInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            matchInvalid ? 'report-match-hint report-match-error' : 'report-match-hint'
+          "
+        />
+        @if (matchInvalid) {
+          <span id="report-match-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ reportForm.matchId().errors()[0]?.message ?? 'UUID inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="report-tags-input">Etiquetas (separadas por coma)</label>
+        <span id="report-tags-hint" class="hint">Ej.: 1v1, winger, laliga</span>
+        <input
+          id="report-tags-input"
+          type="text"
+          [formField]="reportForm.tagsText"
+          aria-describedby="report-tags-hint"
+        />
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary" [disabled]="reportForm().submitting()">
+      {{ reportForm().submitting() ? 'Indexando informe...' : '+ Crear e indexar informe' }}
+    </button>
+  </form>
+</section>

@@ -1,0 +1,80 @@
+<search class="search-card" aria-label="Búsqueda semántica vectorial">
+  <h2>🔎 Búsqueda Semántica RAG</h2>
+  <p class="subtitle">
+    Busca informes por similitud de estilo, perfil táctico o características (mín. 2 caracteres).
+  </p>
+
+  <form #searchFormEl [formRoot]="searchForm" novalidate>
+    <div class="search-grid">
+      <div class="field query-field">
+        <label for="rag-query-input"> Consulta semántica <span aria-hidden="true">*</span> </label>
+        <span id="rag-query-hint" class="hint">
+          Ej.: extremo veloz con desborde 1v1 en bloque bajo
+        </span>
+        @let qInvalid = searchForm.query().invalid() && searchForm.query().touched();
+        <input
+          id="rag-query-input"
+          type="search"
+          [formField]="searchForm.query"
+          [attr.aria-invalid]="qInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="qInvalid ? 'rag-query-hint rag-query-error' : 'rag-query-hint'"
+        />
+        @if (qInvalid) {
+          <span id="rag-query-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ searchForm.query().errors()[0]?.message ?? 'Consulta inválida.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="rag-topk-input"> Top K <span aria-hidden="true">*</span> </label>
+        <span id="rag-topk-hint" class="hint">Entre 1 y 50</span>
+        @let kInvalid = searchForm.topK().invalid() && searchForm.topK().touched();
+        <input
+          id="rag-topk-input"
+          type="text"
+          inputmode="numeric"
+          [formField]="searchForm.topK"
+          [attr.aria-invalid]="kInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="kInvalid ? 'rag-topk-hint rag-topk-error' : 'rag-topk-hint'"
+        />
+        @if (kInvalid) {
+          <span id="rag-topk-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ searchForm.topK().errors()[0]?.message ?? 'Top K inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="rag-player-select">Jugador (opcional)</label>
+        <span id="rag-player-hint" class="hint">Filtrar por futbolista</span>
+        <select
+          id="rag-player-select"
+          [formField]="searchForm.playerId"
+          aria-describedby="rag-player-hint"
+        >
+          <option value="">Todos los jugadores</option>
+          @for (player of players(); track player.id) {
+            <option [value]="player.id">{{ getPlayerLabel(player) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="searching() || searchForm().submitting()"
+      >
+        {{ searching() ? 'Buscando embeddings...' : 'Buscar similares' }}
+      </button>
+
+      @if (isSearchActive()) {
+        <button type="button" class="btn-secondary" (click)="onClear()">Volver a recientes</button>
+      }
+    </div>
+  </form>
+</search>

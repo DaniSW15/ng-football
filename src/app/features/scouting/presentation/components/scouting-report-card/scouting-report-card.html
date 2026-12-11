@@ -1,0 +1,52 @@
+<article class="report-card">
+  <header class="card-top">
+    <div>
+      <h3>
+        <a [routerLink]="['/scouting', report().id]" class="title-link">
+          {{ report().title }}
+        </a>
+      </h3>
+      <p class="meta">
+        Por <strong>{{ report().author }}</strong> ·
+        {{ report().createdAt | date: 'medium' }}
+      </p>
+    </div>
+
+    @if (score() !== null) {
+      <div class="similarity-box">
+        <span class="score-pill"> 🎯 Similitud {{ scorePercentText() }} </span>
+        <meter
+          [value]="normalizedScore() ?? 0"
+          min="0"
+          max="1"
+          high="0.7"
+          optimum="0.9"
+          [attr.aria-label]="'Similitud coseno: ' + (score() | number: '1.4-4')"
+        ></meter>
+      </div>
+    }
+  </header>
+
+  @if (report().summary; as summary) {
+    <p class="summary">{{ summary }}</p>
+  }
+
+  <p class="content-preview">{{ report().content }}</p>
+
+  <div class="links-row">
+    @if (report().playerId; as pid) {
+      <a [routerLink]="['/players', pid]" class="entity-chip"> 🏃 Jugador: {{ playerName() }} </a>
+    }
+    @if (report().matchId; as mid) {
+      <a [routerLink]="['/matches', mid]" class="entity-chip"> ⚽ Ver partido asociado </a>
+    }
+  </div>
+
+  @if (report().tags.length > 0) {
+    <div class="tags-row">
+      @for (tag of report().tags; track tag) {
+        <span class="tag-chip">#{{ tag }}</span>
+      }
+    </div>
+  }
+</article>

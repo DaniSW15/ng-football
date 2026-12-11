@@ -1,0 +1,88 @@
+<div class="container">
+  <app-page-header
+    title="🔍 Scouting &amp; RAG Semántico"
+    subtitle="Informes técnicos vectorizados y búsqueda por similitud coseno"
+  >
+    <div class="header-meta">
+      <span class="badge">{{ store.reports().length }} informes recientes</span>
+      @if (store.isSearchActive()) {
+        <span class="badge active-search"> {{ store.searchResults().length }} resultados RAG </span>
+      }
+    </div>
+  </app-page-header>
+
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
+  @if (store.error(); as error) {
+    <app-error-message [message]="error" />
+  }
+
+  <app-scouting-search-bar
+    [players]="store.players()"
+    [searching]="store.isSearching()"
+    [isSearchActive]="store.isSearchActive()"
+    (searchSubmitted)="store.searchReports($event)"
+    (clearRequested)="store.clearSearch()"
+  />
+
+  <app-scouting-report-form [players]="store.players()" [submitReport]="createReportHandler" />
+
+  @if (store.isSearchActive()) {
+    <section aria-label="Resultados de búsqueda semántica">
+      <div class="section-bar">
+        <h2>Resultados Semánticos ({{ store.searchResults().length }})</h2>
+      </div>
+
+      @if (store.isSearching()) {
+        <p>Calculando similitud vectorial...</p>
+      } @else {
+        <div class="reports-grid">
+          @for (item of store.searchResults(); track item.report.id) {
+            <app-scouting-report-card
+              [report]="item.report"
+              [playerById]="store.playerById()"
+              [score]="item.score"
+            />
+          } @empty {
+            <app-empty-state
+              icon="🔎"
+              message="No se encontraron informes similares para esta consulta."
+            />
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <section aria-label="Informes recientes de scouting">
+      <div class="section-bar">
+        <h2>Informes Recientes</h2>
+        <div class="limit-control">
+          <label for="scouting-limit-select">Mostrar:</label>
+          <select
+            id="scouting-limit-select"
+            [value]="store.limit()"
+            (change)="onLimitChange($event)"
+          >
+            @for (opt of limitOptions; track opt) {
+              <option [value]="opt">Últimos {{ opt }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (store.isLoading()) {
+        <p>Cargando informes de scouting...</p>
+      } @else {
+        <div class="reports-grid">
+          @for (report of store.reports(); track report.id) {
+            <app-scouting-report-card [report]="report" [playerById]="store.playerById()" />
+          } @empty {
+            <app-empty-state icon="📝" message="No hay informes de scouting registrados aún." />
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
