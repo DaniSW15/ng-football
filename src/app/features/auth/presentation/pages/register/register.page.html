@@ -5,56 +5,84 @@
     <app-error-message [message]="error" />
   }
 
-  <form [formRoot]="registerForm" class="auth-form">
-    <label>
-      Nombre completo
+  <p class="register-note" role="note">
+    Las cuentas públicas se crean con rol inicial <strong>viewer</strong>. Un administrador puede
+    asignar roles superiores posteriormente.
+  </p>
+
+  <form #registerFormEl [formRoot]="registerForm" class="auth-form" novalidate>
+    <div class="field">
+      <label for="register-full-name"> Nombre completo <span aria-hidden="true">*</span> </label>
+      <span id="register-name-hint" class="hint">Entre 1 y 120 caracteres</span>
+      @let nameInvalid = registerForm.fullName().invalid() && registerForm.fullName().touched();
       <input
+        id="register-full-name"
         type="text"
-        [formField]="registerForm.fullName"
         placeholder="Ej: Chief Scout"
         autocomplete="name"
+        [formField]="registerForm.fullName"
+        [attr.aria-invalid]="nameInvalid ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          nameInvalid ? 'register-name-hint register-name-error' : 'register-name-hint'
+        "
       />
-      @if (registerForm.fullName().invalid() && registerForm.fullName().touched()) {
-        <span class="error-hint">El nombre es obligatorio (1–120 caracteres)</span>
+      @if (nameInvalid) {
+        <span id="register-name-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ registerForm.fullName().errors()[0]?.message ?? 'Nombre inválido.' }}
+        </span>
       }
-    </label>
+    </div>
 
-    <label>
-      Correo electrónico
+    <div class="field">
+      <label for="register-email"> Correo electrónico <span aria-hidden="true">*</span> </label>
+      <span id="register-email-hint" class="hint">Usa tu correo corporativo o personal</span>
+      @let emailInvalid = registerForm.email().invalid() && registerForm.email().touched();
       <input
+        id="register-email"
         type="email"
-        [formField]="registerForm.email"
         placeholder="Ej: scout@football.com"
         autocomplete="email"
+        [formField]="registerForm.email"
+        [attr.aria-invalid]="emailInvalid ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          emailInvalid ? 'register-email-hint register-email-error' : 'register-email-hint'
+        "
       />
-      @if (registerForm.email().invalid() && registerForm.email().touched()) {
-        <span class="error-hint">Ingresa un correo electrónico válido</span>
+      @if (emailInvalid) {
+        <span id="register-email-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ registerForm.email().errors()[0]?.message ?? 'Correo inválido.' }}
+        </span>
       }
-    </label>
+    </div>
 
-    <label>
-      Contraseña
+    <div class="field">
+      <label for="register-password"> Contraseña <span aria-hidden="true">*</span> </label>
+      <span id="register-password-hint" class="hint">Mínimo 8 caracteres (máx. 128)</span>
+      @let passwordInvalid = registerForm.password().invalid() && registerForm.password().touched();
       <input
+        id="register-password"
         type="password"
-        [formField]="registerForm.password"
         placeholder="Mínimo 8 caracteres"
         autocomplete="new-password"
+        [formField]="registerForm.password"
+        [attr.aria-invalid]="passwordInvalid ? 'true' : 'false'"
+        [attr.aria-describedby]="
+          passwordInvalid
+            ? 'register-password-hint register-password-error'
+            : 'register-password-hint'
+        "
       />
-      @if (registerForm.password().invalid() && registerForm.password().touched()) {
-        <span class="error-hint">Debe tener entre 8 y 128 caracteres</span>
+      @if (passwordInvalid) {
+        <span id="register-password-error" class="error-hint">
+          <span role="img" aria-label="Error">❌</span>
+          {{ registerForm.password().errors()[0]?.message ?? 'Contraseña inválida.' }}
+        </span>
       }
-    </label>
+    </div>
 
-    <label>
-      Rol
-      <select [formField]="registerForm.role">
-        @for (role of roles; track role) {
-          <option [value]="role">{{ role }}</option>
-        }
-      </select>
-    </label>
-
-    <button type="submit" [disabled]="registerForm().submitting() || registerForm().invalid()">
+    <button type="submit" [disabled]="registerForm().submitting()">
       @if (registerForm().submitting()) {
         Registrando...
       } @else {

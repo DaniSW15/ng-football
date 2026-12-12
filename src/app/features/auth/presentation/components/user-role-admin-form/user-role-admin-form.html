@@ -1,0 +1,69 @@
+<section class="admin-role-card" aria-labelledby="admin-role-heading">
+  <div class="card-header">
+    <div>
+      <h3 id="admin-role-heading">🔑 Asignar Rol RBAC de Usuario (Admin)</h3>
+      <p class="card-subtitle">
+        Requiere permiso <code>users:manage</code> ·
+        <code>PATCH /api/v1/auth/users/&lbrace;user_id&rbrace;/role</code>
+      </p>
+    </div>
+    @if (currentUserId()) {
+      <button type="button" class="btn-outline" (click)="fillCurrentUserId()">Usar mi UUID</button>
+    }
+  </div>
+
+  <form #roleFormEl [formRoot]="roleForm" aria-labelledby="admin-role-heading" novalidate>
+    <div class="role-grid">
+      <div class="field">
+        <label for="admin-role-user-id"> UUID del usuario <span aria-hidden="true">*</span> </label>
+        <span id="admin-role-user-hint" class="hint">
+          Identificador único de la cuenta a actualizar
+        </span>
+        @let userIdInvalid = roleForm.userId().invalid() && roleForm.userId().touched();
+        <input
+          id="admin-role-user-id"
+          type="text"
+          placeholder="44444444-4444-4444-4444-444444444444"
+          [formField]="roleForm.userId"
+          [attr.aria-invalid]="userIdInvalid ? 'true' : 'false'"
+          [attr.aria-describedby]="
+            userIdInvalid ? 'admin-role-user-hint admin-role-user-error' : 'admin-role-user-hint'
+          "
+        />
+        @if (userIdInvalid) {
+          <span id="admin-role-user-error" class="error-hint">
+            <span role="img" aria-label="Error">❌</span>
+            {{ roleForm.userId().errors()[0]?.message ?? 'UUID de usuario inválido.' }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="admin-role-select"> Nuevo rol RBAC <span aria-hidden="true">*</span> </label>
+        <span id="admin-role-select-hint" class="hint">Nivel de acceso asignado</span>
+        <select
+          id="admin-role-select"
+          [formField]="roleForm.role"
+          aria-describedby="admin-role-select-hint"
+        >
+          @for (role of roles; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn-primary" [disabled]="roleForm().submitting()">
+        {{ roleForm().submitting() ? 'Actualizando rol...' : 'Actualizar rol' }}
+      </button>
+    </div>
+  </form>
+
+  @if (updatedUser(); as updated) {
+    <div class="updated-user-summary" role="status">
+      <strong>{{ updated.fullName }}</strong> ({{ updated.email }}) → Rol actual:
+      <span class="role-pill">{{ updated.role }}</span>
+    </div>
+  }
+</section>

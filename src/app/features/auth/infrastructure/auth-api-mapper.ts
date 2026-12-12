@@ -4,6 +4,7 @@ import {
   LoginPayload,
   RegisterPayload,
   User,
+  UserRole,
 } from '@auth/domain/auth.model';
 import {
   AuthTokenResponseDto,
@@ -11,6 +12,7 @@ import {
   RefreshTokenRequestDto,
   RegisterRequestDto,
   SessionResponseDto,
+  UpdateUserRoleRequestDto,
   UserResponseDto,
 } from './dtos/auth-api.dto';
 
@@ -59,7 +61,12 @@ export class AuthApiMapper {
       email: payload.email.trim(),
       password: payload.password,
       full_name: payload.fullName.trim(),
-      role: payload.role,
+    };
+  }
+
+  static toUpdateUserRoleDto(role: UserRole): UpdateUserRoleRequestDto {
+    return {
+      role,
     };
   }
 

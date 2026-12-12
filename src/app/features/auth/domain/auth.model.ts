@@ -44,16 +44,21 @@ export interface AuthSession {
   readonly isActive: boolean;
 }
 
-/** Payload de registro (POST /auth/register) */
+/** Payload de registro público (POST /auth/register, siempre asigna rol mínimo "viewer") */
 export interface RegisterPayload {
   readonly email: string;
   readonly password: string;
   readonly fullName: string;
-  readonly role: UserRole;
 }
 
 /** Payload de inicio de sesión (POST /auth/login) */
 export interface LoginPayload {
   readonly email: string;
   readonly password: string;
+}
+
+/** Modelo Signal Forms para asignar rol RBAC (PATCH /auth/users/{user_id}/role) */
+export interface UpdateUserRoleFormModel {
+  readonly userId: string;
+  readonly role: UserRole;
 }

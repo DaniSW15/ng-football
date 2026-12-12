@@ -6,6 +6,10 @@
     <span class="badge">{{ store.activeSessionsCount() }} activas</span>
   </app-page-header>
 
+  @if (store.successMessage(); as success) {
+    <div class="success-box" role="status">✅ {{ success }}</div>
+  }
+
   @if (store.error(); as error) {
     <app-error-message [message]="error" />
   }
@@ -15,6 +19,9 @@
       <div class="profile-info">
         <h2>{{ user.fullName }}</h2>
         <p>{{ user.email }}</p>
+        <p class="user-id">
+          ID: <code>{{ user.id }}</code>
+        </p>
         <div class="profile-badges">
           <span class="role-badge">{{ user.role }}</span>
           <span class="status-badge" [class.active]="user.isActive">
@@ -27,6 +34,14 @@
         <button class="btn-danger" (click)="onLogout()">🚪 Cerrar sesión actual</button>
       </div>
     </section>
+  }
+
+  @if (store.canManageUsers()) {
+    <app-user-role-admin-form
+      [currentUserId]="store.user()?.id ?? null"
+      [updatedUser]="store.updatedRoleUser()"
+      [submitRoleUpdate]="updateRoleHandler"
+    />
   }
 
   <h3>Historial de sesiones</h3>

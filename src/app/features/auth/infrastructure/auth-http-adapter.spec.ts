@@ -76,4 +76,60 @@ describe('AuthHttpAdapter', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
   });
+
+  it('should post register payload without extra role field via POST /auth/register', () => {
+    let result: unknown;
+    adapter
+      .register({
+        email: ' viewer@club.com ',
+        password: 'password123',
+        fullName: ' Nuevo Viewer ',
+      })
+      .subscribe((res) => (result = res));
+
+    const req = httpTesting.expectOne('/auth/register');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({
+      email: 'viewer@club.com',
+      password: 'password123',
+      full_name: 'Nuevo Viewer',
+    });
+    expect('role' in req.request.body).toBe(false);
+
+    req.flush({
+      id: 'u-viewer',
+      email: 'viewer@club.com',
+      full_name: 'Nuevo Viewer',
+      role: 'viewer',
+      is_active: true,
+      created_at: '2026-12-12T10:00:00Z',
+    });
+
+    expect(result).toMatchObject({ id: 'u-viewer', role: 'viewer' });
+  });
+
+  it('should update user RBAC role via PATCH /auth/users/{userId}/role', () => {
+    let result: unknown;
+    adapter
+      .updateUserRole('44444444-4444-4444-4444-444444444444', 'analyst')
+      .subscribe((res) => (result = res));
+
+    const req = httpTesting.expectOne('/auth/users/44444444-4444-4444-4444-444444444444/role');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ role: 'analyst' });
+
+    req.flush({
+      id: '44444444-4444-4444-4444-444444444444',
+      email: 'viewer@club.com',
+      full_name: 'Nuevo Viewer',
+      role: 'analyst',
+      is_active: true,
+      created_at: '2026-12-12T10:00:00Z',
+    });
+
+    expect(result).toMatchObject({
+      id: '44444444-4444-4444-4444-444444444444',
+      role: 'analyst',
+    });
+  });
 });

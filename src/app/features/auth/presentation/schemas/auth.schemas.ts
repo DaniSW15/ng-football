@@ -1,5 +1,6 @@
 import { email, maxLength, minLength, required, schema } from '@angular/forms/signals';
-import { LoginPayload, RegisterPayload } from '@auth/domain/auth.model';
+import { applyUuidRule } from '@shared';
+import { LoginPayload, RegisterPayload, UpdateUserRoleFormModel } from '@auth/domain/auth.model';
 
 /**
  * Esquema Signal Forms para Inicio de Sesión (POST /api/v1/auth/login)
@@ -31,6 +32,13 @@ export const registerSchema = schema<RegisterPayload>((reg) => {
     message: 'La contraseña debe tener al menos 8 caracteres',
   });
   maxLength(reg.password, 128, { message: 'Máximo 128 caracteres' });
+});
 
-  required(reg.role, { message: 'Selecciona un rol' });
+/**
+ * Esquema Signal Forms para asignar rol RBAC (PATCH /api/v1/auth/users/{user_id}/role)
+ */
+export const updateUserRoleSchema = schema<UpdateUserRoleFormModel>((formModel) => {
+  required(formModel.userId, { message: 'El UUID del usuario es obligatorio' });
+  applyUuidRule(formModel.userId, 'Introduce un UUID de usuario válido');
+  required(formModel.role, { message: 'Selecciona el rol a asignar' });
 });

@@ -8,7 +8,10 @@ export interface RegisterRequestDto {
   email: string;
   password: string;
   full_name: string;
-  role?: UserRole;
+}
+
+export interface UpdateUserRoleRequestDto {
+  role: UserRole;
 }
 
 export interface LoginRequestDto {

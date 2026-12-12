@@ -8,6 +8,7 @@ import {
   LoginPayload,
   RegisterPayload,
   User,
+  UserRole,
 } from '@auth/domain/auth.model';
 import { AuthTokenResponseDto, SessionResponseDto, UserResponseDto } from './dtos/auth-api.dto';
 import { AuthApiMapper } from './auth-api-mapper';
@@ -57,5 +58,11 @@ export class AuthHttpAdapter extends AuthRepository {
 
   override revokeSession(sessionId: string): Observable<void> {
     return this.http.delete<void>(`/auth/sessions/${sessionId}`);
+  }
+
+  override updateUserRole(userId: string, role: UserRole): Observable<User> {
+    return this.http
+      .patch<UserResponseDto>(`/auth/users/${userId}/role`, AuthApiMapper.toUpdateUserRoleDto(role))
+      .pipe(map(AuthApiMapper.userToDomain));
   }
 }

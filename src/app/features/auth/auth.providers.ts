@@ -7,6 +7,7 @@ import { LogoutUsecase } from '@auth/application/logout-usecase';
 import { GetMeUsecase } from '@auth/application/get-me-usecase';
 import { GetSessionsUsecase } from '@auth/application/get-sessions-usecase';
 import { RevokeSessionUsecase } from '@auth/application/revoke-session-usecase';
+import { UpdateUserRoleUsecase } from '@auth/application/update-user-role-usecase';
 import { AuthStore } from '@auth/presentation/state/auth-store';
 
 /**
@@ -22,5 +23,6 @@ export const AUTH_PROVIDERS: Provider[] = [
   GetMeUsecase,
   GetSessionsUsecase,
   RevokeSessionUsecase,
+  UpdateUserRoleUsecase,
   AuthStore,
 ];

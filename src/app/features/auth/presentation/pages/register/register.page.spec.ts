@@ -7,8 +7,11 @@ import { AuthStore } from '@auth/presentation/state/auth-store';
 describe('RegisterPage', () => {
   let component: RegisterPage;
   let fixture: ComponentFixture<RegisterPage>;
+  let registerSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    registerSpy = vi.fn().mockResolvedValue(undefined);
+
     await TestBed.configureTestingModule({
       imports: [RegisterPage],
       providers: [
@@ -18,7 +21,7 @@ describe('RegisterPage', () => {
           useValue: {
             error: signal(null),
             clearFeedback: () => {},
-            register: async () => undefined,
+            register: registerSpy,
           },
         },
       ],
@@ -29,9 +32,27 @@ describe('RegisterPage', () => {
     fixture.detectChanges();
   });
 
-  it('should create and default role to viewer', () => {
+  it('should create without role selector and submit register payload cleanly', async () => {
     expect(component).toBeTruthy();
-    expect(component.registerModel().role).toBe('viewer');
+    expect(fixture.nativeElement.querySelector('select')).toBeNull();
+    expect('role' in component.registerModel()).toBe(false);
     expect(component.registerForm().invalid()).toBe(true);
+
+    component.registerModel.set({
+      fullName: 'Chief Scout',
+      email: 'scout@club.com',
+      password: 'password123',
+    });
+    fixture.detectChanges();
+
+    const formEl = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    formEl.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(registerSpy).toHaveBeenCalledWith({
+      fullName: 'Chief Scout',
+      email: 'scout@club.com',
+      password: 'password123',
+    });
   });
 });
