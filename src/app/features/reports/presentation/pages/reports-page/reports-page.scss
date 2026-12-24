@@ -1,16 +1,17 @@
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.5rem 1.25rem 2.5rem;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.3rem 0.65rem;
+  padding: 0.34rem 0.72rem;
   border-radius: 999px;
-  font-size: 0.82rem;
+  background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: var(--ngf-accent, #34d399);
+  font-size: 0.8rem;
   font-weight: 700;
-  background: #e0f2fe;
-  color: #0369a1;
 }

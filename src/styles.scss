@@ -1,12 +1,79 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$spring-green-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
 :root {
-  --ngf-primary: #1976d2;
-  --ngf-primary-dark: #1565c0;
-  --ngf-focus: #0b57d0;
-  --ngf-danger: #b3261e;
-  --ngf-danger-border: #d93025;
-  --ngf-danger-bg: #fce8e6;
-  --ngf-surface-muted: #f8fafc;
-  --ngf-border: #cbd5e1;
-  --ngf-text: #1a1a2e;
-  --ngf-text-muted: #334155;
+  --ngf-bg: #060a12;
+  --ngf-sidebar-bg: #070c16;
+  --ngf-surface: #0b1220;
+  --ngf-surface-muted: #111a2b;
+  --ngf-surface-elevated: #162238;
+  --ngf-border: rgba(148, 163, 184, 0.22);
+  --ngf-border-strong: rgba(148, 163, 184, 0.36);
+  --ngf-primary: #047857;
+  --ngf-primary-dark: #059669;
+  --ngf-accent: #34d399;
+  --ngf-accent-soft: rgba(16, 185, 129, 0.14);
+  --ngf-accent-border: rgba(52, 211, 153, 0.45);
+  --ngf-focus: #6ee7b7;
+  --ngf-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+  --ngf-text: #f8fafc;
+  --ngf-text-secondary: #cbd5e1;
+  --ngf-text-muted: #94a3b8;
+  --ngf-danger: #fca5a5;
+  --ngf-danger-border: rgba(248, 113, 113, 0.48);
+  --ngf-danger-bg: rgba(127, 29, 29, 0.35);
+  --ngf-warning: #fcd34d;
+  --ngf-warning-bg: rgba(180, 83, 9, 0.28);
+
+  --mat-sys-primary: #10b981;
+  --mat-sys-on-primary: #032219;
+  --mat-sys-surface: #0b1220;
+  --mat-sys-surface-container: #0b1220;
+  --mat-sys-surface-container-low: #0f172a;
+  --mat-sys-surface-container-high: #162238;
+  --mat-sys-on-surface: #f8fafc;
+  --mat-sys-on-surface-variant: #94a3b8;
+  --mat-sys-outline: rgba(148, 163, 184, 0.42);
+  --mat-sys-outline-variant: rgba(148, 163, 184, 0.2);
+  --mat-sys-error: #fca5a5;
+}
+
+body {
+  background-color: var(--ngf-bg);
+  color: var(--ngf-text);
+  font: var(--mat-sys-body-medium);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  margin: 0;
+  height: 100%;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+.auth-dark-theme {
+  color-scheme: dark;
 }

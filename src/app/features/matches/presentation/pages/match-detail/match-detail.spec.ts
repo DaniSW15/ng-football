@@ -116,8 +116,6 @@ describe('MatchDetailPage', () => {
     expect(component.canWriteMatches()).toBe(false);
     expect(fixture.nativeElement.querySelector('app-readonly-notice')).toBeTruthy();
     expect(component.canWriteMatches()).toBe(false);
-    expect(
-      fixture.nativeElement.querySelector('app-readonly-notice')
-    ).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-readonly-notice')).toBeTruthy();
   });
 });

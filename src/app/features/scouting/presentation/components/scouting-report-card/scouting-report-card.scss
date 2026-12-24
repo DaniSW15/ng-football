@@ -1,11 +1,20 @@
 .report-card {
-  background: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
+  background: var(--ngf-surface, #0b1220);
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+  border-radius: 14px;
   padding: 1.15rem;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  box-shadow: var(--ngf-shadow, 0 12px 32px rgba(2, 6, 23, 0.55));
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+
+  &:hover {
+    border-color: rgba(52, 211, 153, 0.42);
+    transform: translateY(-2px);
+  }
 }
 
 .card-top {
@@ -21,15 +30,16 @@
 }
 
 .title-link {
-  color: #1565c0;
+  color: var(--ngf-text, #f8fafc);
   text-decoration: none;
 
   &:hover {
+    color: var(--ngf-accent, #34d399);
     text-decoration: underline;
   }
 
   &:focus-visible {
-    outline: 3px solid #0b57d0;
+    outline: 2px solid var(--ngf-focus, #6ee7b7);
     outline-offset: 2px;
   }
 }
@@ -37,7 +47,7 @@
 .meta {
   margin: 0;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--ngf-text-muted, #94a3b8);
 }
 
 .similarity-box {
@@ -53,24 +63,25 @@
 }
 
 .score-pill {
-  background: #dcfce7;
-  color: #166534;
-  padding: 0.2rem 0.55rem;
+  background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.16));
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: var(--ngf-accent, #34d399);
+  padding: 0.2rem 0.58rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .summary {
   margin: 0;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--ngf-text, #f8fafc);
 }
 
 .content-preview {
   margin: 0;
-  color: #334155;
-  line-height: 1.45;
+  color: var(--ngf-text-secondary, #cbd5e1);
+  line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -85,13 +96,13 @@
 }
 
 .entity-chip {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: #1565c0;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
   padding: 0.2rem 0.55rem;
-  border-radius: 6px;
+  border-radius: 8px;
   text-decoration: none;
 
   &:hover {
@@ -100,9 +111,10 @@
 }
 
 .tag-chip {
-  font-size: 0.78rem;
-  background: #f1f5f9;
-  color: #334155;
-  padding: 0.15rem 0.5rem;
+  font-size: 0.76rem;
+  background: var(--ngf-surface-muted, #111a2b);
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.2));
+  color: var(--ngf-text-secondary, #cbd5e1);
+  padding: 0.15rem 0.55rem;
   border-radius: 999px;
 }

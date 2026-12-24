@@ -1,5 +1,7 @@
 .container {
-  padding: 1rem 2rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
 }
 
 .breadcrumb {
@@ -7,7 +9,7 @@
 }
 
 .back-link {
-  color: #1565c0;
+  color: var(--ngf-accent, #34d399);
   text-decoration: none;
   font-weight: 600;
 
@@ -16,7 +18,7 @@
   }
 
   &:focus-visible {
-    outline: 3px solid #0b57d0;
+    outline: 2px solid var(--ngf-focus, #6ee7b7);
     outline-offset: 2px;
   }
 }
@@ -29,12 +31,13 @@
 }
 
 .chip-link {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 700;
   text-decoration: none;
 
   &:hover {
@@ -43,49 +46,51 @@
 }
 
 .detail-card {
-  background: #fff;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
+  background: var(--ngf-surface, #0b1220);
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+  border-radius: 14px;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  box-shadow: var(--ngf-shadow, 0 12px 32px rgba(2, 6, 23, 0.55));
 
   h2 {
     margin: 0 0 0.45rem;
     font-size: 1.05rem;
-    color: #1a1a2e;
+    color: var(--ngf-text, #f8fafc);
   }
 }
 
 .summary-section p {
   margin: 0;
   font-weight: 600;
-  color: #1e293b;
-  background: #f8fafc;
-  border-left: 4px solid #1565c0;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
+  color: var(--ngf-text, #f8fafc);
+  background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.12));
+  border-left: 4px solid var(--ngf-accent, #34d399);
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
 }
 
 .full-content {
   white-space: pre-wrap;
-  line-height: 1.6;
-  color: #0f172a;
+  line-height: 1.65;
+  color: var(--ngf-text-secondary, #cbd5e1);
 }
 
 .tags-footer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  padding-block-start: 0.75rem;
-  border-top: 1px solid #e2e8f0;
+  padding-block-start: 0.85rem;
+  border-top: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.18));
 }
 
 .tag-chip {
-  font-size: 0.82rem;
-  background: #f1f5f9;
-  color: #334155;
-  padding: 0.2rem 0.55rem;
+  font-size: 0.8rem;
+  background: var(--ngf-surface-muted, #111a2b);
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+  color: var(--ngf-text-secondary, #cbd5e1);
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
 }

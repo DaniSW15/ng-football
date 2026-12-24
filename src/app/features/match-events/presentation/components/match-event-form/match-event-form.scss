@@ -1,21 +1,21 @@
 .event-form-card {
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  background: var(--ngf-surface, #0b1220);
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+  border-radius: 10px;
   padding: 1.25rem;
   margin-block-end: 1.25rem;
 
   h2 {
     margin: 0 0 0.25rem;
     font-size: 1.15rem;
-    color: #1a1a2e;
+    color: var(--ngf-text, #f8fafc);
   }
 }
 
 .form-note {
   margin: 0 0 1rem;
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--ngf-text-muted, #94a3b8);
 }
 
 form {
@@ -37,12 +37,12 @@ form {
 
   label {
     font-weight: 600;
-    color: #1a1a2e;
+    color: var(--ngf-text-secondary, #cbd5e1);
     font-size: 0.9rem;
   }
 
   .hint {
-    color: #5f6368;
+    color: var(--ngf-text-muted, #94a3b8);
     font-size: 0.8rem;
   }
 
@@ -52,30 +52,31 @@ form {
     font: inherit;
     font-size: max(1rem, 1em);
     padding: 0.55rem 0.75rem;
-    border: 1px solid #767676;
-    border-radius: 4px;
-    background: #ffffff;
+    border: 1px solid var(--ngf-border-strong, rgba(148, 163, 184, 0.36));
+    border-radius: 6px;
+    background: var(--ngf-surface-muted, #111a2b);
+    color: var(--ngf-text, #f8fafc);
     box-sizing: border-box;
 
     &:focus-visible {
-      outline: 3px solid #0b57d0;
+      outline: 3px solid var(--ngf-focus, #6ee7b7);
       outline-offset: 2px;
     }
 
     &:is(:user-invalid, [aria-invalid='true']) {
-      border-color: #d93025;
-      background-color: #fce8e6;
+      border-color: var(--ngf-danger-border);
+      background-color: var(--ngf-danger-bg);
     }
   }
 
   input,
   select {
-    min-height: 48px;
+    min-height: 46px;
   }
 }
 
 .error-hint {
-  color: #b3261e;
+  color: var(--ngf-danger);
   font-size: 0.85rem;
   display: flex;
   align-items: center;
@@ -85,27 +86,27 @@ form {
 button[type='submit'] {
   font: inherit;
   font-size: max(1rem, 1em);
-  min-height: 48px;
+  min-height: 46px;
   padding: 0.6rem 1.25rem;
   border: none;
-  border-radius: 4px;
-  background: #1976d2;
-  color: #ffffff;
+  border-radius: 8px;
+  background: var(--ngf-primary, #047857);
+  color: #fff;
   font-weight: 600;
   cursor: pointer;
   align-self: flex-start;
 
   &:hover:not(:disabled) {
-    filter: brightness(0.92);
+    background: var(--ngf-primary-dark, #059669);
   }
 
   &:focus-visible {
-    outline: 3px solid #0b57d0;
+    outline: 3px solid var(--ngf-focus, #6ee7b7);
     outline-offset: 2px;
   }
 
   &:disabled {
-    background: #78909c;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 }

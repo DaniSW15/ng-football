@@ -1,48 +1,53 @@
 .container {
-  max-width: 1200px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.5rem 1.25rem 2.5rem;
 }
 
 .header-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  align-items: center;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.3rem 0.65rem;
+  padding: 0.34rem 0.72rem;
   border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  background: #e2e8f0;
-  color: var(--ngf-text, #1a1a2e);
-}
+  background: var(--ngf-surface-muted, #111a2b);
+  border: 1px solid var(--ngf-border-strong, rgba(148, 163, 184, 0.32));
+  color: var(--ngf-text-secondary, #cbd5e1);
+  font-size: 0.8rem;
+  font-weight: 700;
 
-.polling-badge {
-  background: #dbeafe;
-  color: #1e40af;
+  &.polling-badge {
+    background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.16));
+    border-color: rgba(52, 211, 153, 0.45);
+    color: var(--ngf-accent, #34d399);
+  }
 }
 
 .success-box {
+  background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.16));
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #a7f3d0;
+  border-radius: 10px;
   padding: 0.75rem 1rem;
-  margin-block-end: 1rem;
-  border-radius: 6px;
-  background: #dcfce7;
-  border: 1px solid #86efac;
-  color: #14532d;
+  margin-bottom: 1rem;
   font-weight: 600;
 }
 
 .content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
   gap: 1.25rem;
   align-items: start;
+}
 
-  @media (max-width: 900px) {
+@media (max-width: 960px) {
+  .content-grid {
     grid-template-columns: 1fr;
   }
 }

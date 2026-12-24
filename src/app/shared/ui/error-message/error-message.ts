@@ -14,16 +14,16 @@ import { Component, input } from '@angular/core';
       .error-box {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.6rem;
         padding: 0.75rem 1rem;
-        background: #fdecea;
-        border: 1px solid #f5c6cb;
-        border-radius: 6px;
-        color: #721c24;
-        margin: 0.5rem 0;
+        background: var(--ngf-danger-bg, rgba(127, 29, 29, 0.35));
+        border: 1px solid var(--ngf-danger-border, rgba(248, 113, 113, 0.48));
+        border-radius: 8px;
+        color: var(--ngf-danger, #fca5a5);
+        margin: 0.5rem 0 1rem;
       }
       .icon {
-        font-size: 1.25rem;
+        font-size: 1.15rem;
       }
       p {
         margin: 0;

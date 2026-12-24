@@ -18,16 +18,16 @@ import { Component, input } from '@angular/core';
         align-items: center;
         justify-content: center;
         padding: 3rem 1rem;
-        color: #888;
+        color: var(--ngf-text-muted, #94a3b8);
         text-align: center;
       }
       .icon {
-        font-size: 3rem;
+        font-size: 2.75rem;
         margin-bottom: 0.5rem;
       }
       p {
         margin: 0;
-        font-size: 1.1rem;
+        font-size: 1.05rem;
       }
     `,
   ],

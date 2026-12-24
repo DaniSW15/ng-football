@@ -59,11 +59,12 @@ export class AuthStore {
   async login(
     payload: LoginPayload,
     returnUrl = '/teams',
+    rememberSession = true,
   ): Promise<{ kind: string; message: string } | void> {
     this.clearFeedback();
     try {
       const result = await firstValueFrom(this.loginUC.execute(payload));
-      this.session.setSession(result);
+      this.session.setSession(result, rememberSession);
       await this.router.navigateByUrl(returnUrl);
       return;
     } catch (err) {

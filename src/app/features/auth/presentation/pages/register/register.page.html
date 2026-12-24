@@ -1,93 +1,136 @@
-<div class="auth-container">
-  <app-page-header title="📝 Crear Cuenta" subtitle="Regístrate en Football Manager" />
-
+<app-auth-shell title="Crear cuenta" subtitle="Únete a Football Intelligence Platform">
   @if (store.error(); as error) {
     <app-error-message [message]="error" />
   }
 
   <p class="register-note" role="note">
-    Las cuentas públicas se crean con rol inicial <strong>viewer</strong>. Un administrador puede
-    asignar roles superiores posteriormente.
+    Las cuentas públicas inician con rol <strong>viewer</strong>. Un administrador puede asignar
+    roles superiores posteriormente.
   </p>
 
   <form #registerFormEl [formRoot]="registerForm" class="auth-form" novalidate>
-    <div class="field">
-      <label for="register-full-name"> Nombre completo <span aria-hidden="true">*</span> </label>
-      <span id="register-name-hint" class="hint">Entre 1 y 120 caracteres</span>
+    <div class="field-group">
+      <label class="field-label" for="register-full-name">
+        Nombre completo <span aria-hidden="true">*</span>
+      </label>
       @let nameInvalid = registerForm.fullName().invalid() && registerForm.fullName().touched();
-      <input
-        id="register-full-name"
-        type="text"
-        placeholder="Ej: Chief Scout"
-        autocomplete="name"
-        [formField]="registerForm.fullName"
-        [attr.aria-invalid]="nameInvalid ? 'true' : 'false'"
-        [attr.aria-describedby]="
-          nameInvalid ? 'register-name-hint register-name-error' : 'register-name-hint'
-        "
-      />
-      @if (nameInvalid) {
-        <span id="register-name-error" class="error-hint">
-          <span role="img" aria-label="Error">❌</span>
-          {{ registerForm.fullName().errors()[0]?.message ?? 'Nombre inválido.' }}
-        </span>
-      }
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <input
+          matInput
+          id="register-full-name"
+          type="text"
+          placeholder="Ej: Chief Scout"
+          autocomplete="name"
+          [formField]="registerForm.fullName"
+          [errorStateMatcher]="fullNameErrorMatcher"
+          [attr.aria-invalid]="nameInvalid ? 'true' : 'false'"
+        />
+        <mat-hint>Entre 1 y 120 caracteres</mat-hint>
+        @if (nameInvalid) {
+          <mat-error>
+            <span aria-hidden="true">❌</span>
+            {{ registerForm.fullName().errors()[0]?.message ?? 'El nombre es obligatorio' }}
+          </mat-error>
+        }
+      </mat-form-field>
     </div>
 
-    <div class="field">
-      <label for="register-email"> Correo electrónico <span aria-hidden="true">*</span> </label>
-      <span id="register-email-hint" class="hint">Usa tu correo corporativo o personal</span>
+    <div class="field-group">
+      <label class="field-label" for="register-email">
+        Correo electrónico <span aria-hidden="true">*</span>
+      </label>
       @let emailInvalid = registerForm.email().invalid() && registerForm.email().touched();
-      <input
-        id="register-email"
-        type="email"
-        placeholder="Ej: scout@football.com"
-        autocomplete="email"
-        [formField]="registerForm.email"
-        [attr.aria-invalid]="emailInvalid ? 'true' : 'false'"
-        [attr.aria-describedby]="
-          emailInvalid ? 'register-email-hint register-email-error' : 'register-email-hint'
-        "
-      />
-      @if (emailInvalid) {
-        <span id="register-email-error" class="error-hint">
-          <span role="img" aria-label="Error">❌</span>
-          {{ registerForm.email().errors()[0]?.message ?? 'Correo inválido.' }}
-        </span>
-      }
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <input
+          matInput
+          id="register-email"
+          type="email"
+          placeholder="scout@football.com"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          [formField]="registerForm.email"
+          [errorStateMatcher]="emailErrorMatcher"
+          [attr.aria-invalid]="emailInvalid ? 'true' : 'false'"
+        />
+        @if (emailInvalid) {
+          <mat-error>
+            <span aria-hidden="true">❌</span>
+            {{
+              registerForm.email().errors()[0]?.message ?? 'Ingresa un correo electrónico válido'
+            }}
+          </mat-error>
+        }
+      </mat-form-field>
     </div>
 
-    <div class="field">
-      <label for="register-password"> Contraseña <span aria-hidden="true">*</span> </label>
-      <span id="register-password-hint" class="hint">Mínimo 8 caracteres (máx. 128)</span>
+    <div class="field-group">
+      <label class="field-label" for="register-password">
+        Contraseña <span aria-hidden="true">*</span>
+      </label>
       @let passwordInvalid = registerForm.password().invalid() && registerForm.password().touched();
-      <input
-        id="register-password"
-        type="password"
-        placeholder="Mínimo 8 caracteres"
-        autocomplete="new-password"
-        [formField]="registerForm.password"
-        [attr.aria-invalid]="passwordInvalid ? 'true' : 'false'"
-        [attr.aria-describedby]="
-          passwordInvalid
-            ? 'register-password-hint register-password-error'
-            : 'register-password-hint'
-        "
-      />
-      @if (passwordInvalid) {
-        <span id="register-password-error" class="error-hint">
-          <span role="img" aria-label="Error">❌</span>
-          {{ registerForm.password().errors()[0]?.message ?? 'Contraseña inválida.' }}
-        </span>
-      }
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <input
+          matInput
+          id="register-password"
+          [type]="showPassword() ? 'text' : 'password'"
+          placeholder="Mínimo 8 caracteres"
+          autocomplete="new-password"
+          [formField]="registerForm.password"
+          [errorStateMatcher]="passwordErrorMatcher"
+          [attr.aria-invalid]="passwordInvalid ? 'true' : 'false'"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          class="eye-toggle"
+          [attr.aria-pressed]="showPassword() ? 'true' : 'false'"
+          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          aria-describedby="register-pw-visibility-warn"
+          (click)="togglePasswordVisibility()"
+        >
+          @if (showPassword()) {
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="eye-icon">
+              <path
+                d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="eye-icon">
+              <path
+                d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.4 10.4 0 0112 5c6.5 0 10 7 10 7a16.8 16.8 0 01-3.3 4.2M6.7 6.7C4.1 8.4 2 12 2 12s3.5 7 10 7a10.4 10.4 0 004.3-.9"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+          }
+        </button>
+        <mat-hint>Entre 8 y 128 caracteres</mat-hint>
+        @if (passwordInvalid) {
+          <mat-error>
+            <span aria-hidden="true">❌</span>
+            {{ registerForm.password().errors()[0]?.message ?? 'Mínimo 8 caracteres' }}
+          </mat-error>
+        }
+      </mat-form-field>
+      <span id="register-pw-visibility-warn" class="visually-hidden">
+        Atención: activar esta opción mostrará tu contraseña en pantalla.
+      </span>
     </div>
 
-    <button type="submit" [disabled]="registerForm().submitting()">
-      @if (registerForm().submitting()) {
-        Registrando...
-      } @else {
-        Crear cuenta
-      }
+    <button
+      mat-flat-button
+      type="submit"
+      class="btn-submit"
+      [disabled]="registerForm().submitting()"
+    >
+      {{ registerForm().submitting() ? 'Registrando...' : 'Crear cuenta' }}
     </button>
   </form>
 
@@ -95,4 +138,4 @@
     ¿Ya tienes cuenta?
     <a routerLink="/auth/login">Inicia sesión aquí</a>
   </p>
-</div>
+</app-auth-shell>

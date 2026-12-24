@@ -97,27 +97,31 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
   styles: [
     `
       .team-card {
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        padding: 1rem;
-        background: #ffffff;
+        border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+        border-radius: 14px;
+        padding: 1.1rem;
+        background: var(--ngf-surface, #0b1220);
         display: flex;
         flex-direction: column;
         gap: 0.75rem;
-        transition: box-shadow 0.2s;
+        box-shadow: var(--ngf-shadow, 0 12px 32px rgba(2, 6, 23, 0.55));
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
       }
       .team-card:hover {
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        border-color: rgba(52, 211, 153, 0.42);
+        transform: translateY(-2px);
       }
       .card-header h3 {
         margin: 0;
-        color: #1a1a2e;
-        font-size: 1.15rem;
+        color: var(--ngf-text, #f8fafc);
+        font-size: 1.12rem;
       }
       .meta {
         margin: 0;
-        color: #546e7a;
-        font-size: 0.85rem;
+        color: var(--ngf-text-muted, #94a3b8);
+        font-size: 0.84rem;
       }
       .rename-form,
       .field {
@@ -127,34 +131,39 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
       }
       label {
         font-weight: 600;
-        font-size: 0.9rem;
-        color: #1a1a2e;
+        font-size: 0.86rem;
+        color: var(--ngf-text-secondary, #cbd5e1);
       }
       .hint {
-        color: #5f6368;
-        font-size: 0.8rem;
+        color: var(--ngf-text-muted, #94a3b8);
+        font-size: 0.78rem;
       }
       input {
         font: inherit;
         font-size: max(1rem, 1em);
         min-height: 44px;
-        padding: 0.5rem 0.65rem;
-        border: 1px solid #767676;
-        border-radius: 4px;
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--ngf-border-strong, rgba(148, 163, 184, 0.34));
+        border-radius: 9px;
         box-sizing: border-box;
+        background: var(--ngf-surface-muted, #111a2b);
+        color: var(--ngf-text, #f8fafc);
       }
       input:focus-visible,
       button:focus-visible {
-        outline: 3px solid #0b57d0;
+        outline: 2px solid var(--ngf-focus, #6ee7b7);
         outline-offset: 2px;
       }
+      input:focus-visible {
+        border-color: var(--ngf-accent, #34d399);
+      }
       input:is(:user-invalid, [aria-invalid='true']) {
-        border-color: #d93025;
-        background-color: #fce8e6;
+        border-color: var(--ngf-danger-border, rgba(248, 113, 113, 0.5));
+        background-color: var(--ngf-danger-bg, rgba(127, 29, 29, 0.35));
       }
       .error-hint {
-        color: #b3261e;
-        font-size: 0.85rem;
+        color: var(--ngf-danger, #fca5a5);
+        font-size: 0.82rem;
         display: flex;
         align-items: center;
         gap: 0.25rem;
@@ -166,43 +175,45 @@ import { renameTeamSchema } from '@teams/presentation/schemas/team.schema';
       }
       button {
         font: inherit;
-        font-size: 0.875rem;
+        font-size: 0.85rem;
         min-height: 40px;
-        padding: 0.35rem 0.75rem;
-        border: none;
-        border-radius: 4px;
+        padding: 0.38rem 0.82rem;
+        border: 1px solid transparent;
+        border-radius: 9px;
         font-weight: 600;
         cursor: pointer;
       }
       button:disabled {
-        opacity: 0.6;
+        opacity: 0.55;
         cursor: not-allowed;
       }
-      .btn-rename {
-        background: #eceff1;
-        color: #1a1a2e;
+      .btn-rename,
+      .btn-cancel {
+        background: var(--ngf-surface-muted, #111a2b);
+        border-color: var(--ngf-border-strong, rgba(148, 163, 184, 0.34));
+        color: var(--ngf-text, #f8fafc);
       }
       .btn-save {
-        background: #1976d2;
+        background: var(--ngf-primary, #047857);
         color: #ffffff;
+      }
+      .btn-save:hover:not(:disabled) {
+        background: var(--ngf-primary-dark, #059669);
       }
       .btn-delete {
-        background: #fdecea;
-        color: #b3261e;
+        background: var(--ngf-danger-bg, rgba(127, 29, 29, 0.4));
+        border-color: var(--ngf-danger-border, rgba(248, 113, 113, 0.45));
+        color: var(--ngf-danger, #fca5a5);
       }
       .btn-confirm-delete {
-        background: #c62828;
+        background: #dc2626;
         color: #ffffff;
-      }
-      .btn-cancel {
-        background: #e0e0e0;
-        color: #1a1a2e;
       }
       .card-footer {
         margin-top: auto;
-        padding-top: 0.5rem;
-        border-top: 1px solid #f0f0f0;
-        color: #78909c;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.16));
+        color: var(--ngf-text-muted, #94a3b8);
         font-size: 0.75rem;
       }
     `,

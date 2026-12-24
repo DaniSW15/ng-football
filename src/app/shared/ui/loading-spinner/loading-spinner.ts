@@ -19,14 +19,15 @@ import { LoadingService } from '@core/services/loading';
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.6);
+        background: rgba(6, 10, 18, 0.65);
+        backdrop-filter: blur(2px);
         z-index: 9999;
       }
       .spinner {
         width: 48px;
         height: 48px;
-        border: 4px solid #e0e0e0;
-        border-top-color: #1976d2;
+        border: 4px solid rgba(148, 163, 184, 0.25);
+        border-top-color: #10b981;
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
       }

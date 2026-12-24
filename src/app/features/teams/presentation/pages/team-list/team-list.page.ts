@@ -19,25 +19,29 @@ import { PageHeader, EmptyState, ErrorMessage, ReadonlyNotice } from '@shared';
         gap: 1rem;
       }
       .container {
-        padding: 1rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.5rem 1.25rem 2.5rem;
       }
       .badge {
-        display: inline-block;
-        background: #e3f2fd;
-        color: #1565c0;
-        padding: 0.2rem 0.6rem;
-        border-radius: 12px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.14));
+        border: 1px solid rgba(52, 211, 153, 0.4);
+        color: var(--ngf-accent, #34d399);
+        padding: 0.3rem 0.72rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
       }
       .success-box {
         padding: 0.75rem 1rem;
-        background: #e8f5e9;
-        border: 1px solid #a5d6a7;
-        border-radius: 6px;
-        color: #1b5e20;
+        background: var(--ngf-accent-soft, rgba(16, 185, 129, 0.16));
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        border-radius: 10px;
+        color: #a7f3d0;
         margin-block-end: 1rem;
-        font-weight: 500;
+        font-weight: 600;
       }
     `,
   ],

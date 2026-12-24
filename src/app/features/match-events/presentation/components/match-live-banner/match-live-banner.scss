@@ -5,38 +5,40 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #d0d7de;
-  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
+  background: var(--ngf-surface, #0b1220);
+  color: var(--ngf-text-secondary, #cbd5e1);
   margin-block-end: 1.25rem;
 
   &.connected {
-    background: #ecfdf5;
-    border-color: #86efac;
-    color: #14532d;
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
 
     .dot {
-      background: #16a34a;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
     }
   }
 
   &.connecting {
-    background: #eff6ff;
-    border-color: #93c5fd;
-    color: #1e3a8a;
+    background: rgba(59, 130, 246, 0.14);
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #93c5fd;
 
     .dot {
-      background: #2563eb;
+      background: #3b82f6;
     }
   }
 
   &.error {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #7f1d1d;
+    background: var(--ngf-danger-bg);
+    border-color: var(--ngf-danger-border);
+    color: var(--ngf-danger);
 
     .dot {
-      background: #dc2626;
+      background: #ef4444;
     }
   }
 
@@ -52,15 +54,15 @@
 }
 
 .dot {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.65rem;
+  height: 0.65rem;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .meta {
   font-size: 0.85rem;
-  opacity: 0.9;
+  color: var(--ngf-text-muted, #94a3b8);
 }
 
 .err {
@@ -72,20 +74,20 @@
   font: inherit;
   min-height: 40px;
   padding: 0.4rem 0.9rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #1a1a2e;
+  border: 1px solid var(--ngf-border-strong, rgba(148, 163, 184, 0.36));
+  border-radius: 7px;
+  background: var(--ngf-surface-muted, #111a2b);
+  color: var(--ngf-text, #f8fafc);
   font-weight: 600;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 3px solid #0b57d0;
+    outline: 3px solid var(--ngf-focus, #6ee7b7);
     outline-offset: 2px;
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 }

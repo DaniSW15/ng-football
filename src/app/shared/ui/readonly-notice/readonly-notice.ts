@@ -31,15 +31,15 @@ import { AccessControlService, Permission } from '@core';
         gap: 0.75rem;
         padding: 0.75rem 1rem;
         margin-block-end: 1.25rem;
-        background: var(--ngf-surface-muted, #f8fafc);
-        border: 1px solid var(--ngf-border, #cbd5e1);
+        background: var(--ngf-surface-muted, #111a2b);
+        border: 1px solid var(--ngf-border, rgba(148, 163, 184, 0.22));
         border-radius: 8px;
-        color: var(--ngf-text-muted, #334155);
+        color: var(--ngf-text-secondary, #cbd5e1);
         font-size: 0.9rem;
       }
 
       .login-link {
-        color: var(--ngf-primary-dark, #1565c0);
+        color: var(--ngf-accent, #34d399);
         font-weight: 600;
         text-decoration: none;
 
@@ -48,7 +48,7 @@ import { AccessControlService, Permission } from '@core';
         }
 
         &:focus-visible {
-          outline: 3px solid var(--ngf-focus, #0b57d0);
+          outline: 3px solid var(--ngf-focus, #6ee7b7);
           outline-offset: 2px;
         }
       }

@@ -1,35 +1,16 @@
 <app-loading-spinner />
 
-<nav class="main-nav">
-  <div class="nav-brand">⚽ Football Manager</div>
-
-  <div class="nav-links">
-    <a routerLink="/teams" routerLinkActive="active">Equipos</a>
-    <a routerLink="/competitions" routerLinkActive="active">Competiciones</a>
-    <a routerLink="/seasons" routerLinkActive="active">Temporadas</a>
-    <a routerLink="/players" routerLinkActive="active">Jugadores</a>
-    <a routerLink="/rosters" routerLinkActive="active">Plantillas</a>
-    <a routerLink="/matches" routerLinkActive="active">Partidos</a>
-    <a routerLink="/statistics" routerLinkActive="active">Estadísticas</a>
-    <a routerLink="/agents" routerLinkActive="active">Agentes IA</a>
-    <a routerLink="/scouting" routerLinkActive="active">Scouting RAG</a>
-    <a routerLink="/ingestion" routerLinkActive="active">Ingesta</a>
-    <a routerLink="/reports" routerLinkActive="active">Reportes</a>
-  </div>
-
-  <div class="nav-auth">
-    @if (authStore.isAuthenticated() && authStore.user(); as user) {
-      <a routerLink="/auth/sessions" routerLinkActive="active" class="user-pill">
-        👤 {{ user.fullName }} <span class="role-tag">{{ user.role }}</span>
-      </a>
-      <button type="button" class="btn-logout" (click)="authStore.logout()">Salir</button>
-    } @else {
-      <a routerLink="/auth/login" routerLinkActive="active">Entrar</a>
-      <a routerLink="/auth/register" routerLinkActive="active">Registro</a>
-    }
-  </div>
-</nav>
-
-<main>
-  <router-outlet />
-</main>
+@if (isAuthShowcaseRoute()) {
+  <main class="auth-fullscreen">
+    <router-outlet />
+  </main>
+} @else {
+  <app-site-header
+    [user]="authStore.user()"
+    [isAuthenticated]="authStore.isAuthenticated()"
+    [permissions]="accessControl.permissions()"
+    (logoutRequested)="authStore.logout()"
+  >
+    <router-outlet />
+  </app-site-header>
+}
